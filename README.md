@@ -1,6 +1,6 @@
 # ING.SISTEMAS.VET
 
-**Atlas Veterinario 3D**
+**Mapa Clickeable General**
 
 Atlas de anatomía de perro, gato, vaca y caballo en 3D, con usuarios, notas, favoritos y avance.
 
