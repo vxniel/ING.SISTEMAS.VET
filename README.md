@@ -25,7 +25,7 @@ No funciona abriendo `index.html` con doble clic: necesita estar en un servidor.
 
 ## Asistente
 
-- Lee en voz alta cada pieza al tocarla (se puede apagar).
+- Lee en voz alta cada pieza al tocarla (se puede apagar), desde un texto seleccionado o desde un subtítulo.
 - Sin clave responde con los textos del atlas, controla el visor y arma quizzes.
 - Con una clave de la API de Claude responde preguntas abiertas de veterinaria. Cada persona pega la suya en Ajustes y queda solo en su navegador. **Nunca escribas una clave en estos archivos: el repositorio es público.**
 
