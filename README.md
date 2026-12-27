@@ -24,7 +24,9 @@ No funciona abriendo `index.html` con doble clic: necesita estar en un servidor.
 
 ## Sobre el login
 
-Los usuarios se guardan en el navegador de cada persona, con la contraseña cifrada (PBKDF2). Separa las notas y el avance de cada usuario, pero no sincroniza entre equipos ni impide que alguien descargue los archivos del repositorio.
+Los usuarios son fijos y están definidos en `index.html` (constante `USUARIOS`); desde la app no se pueden crear. Las notas y el avance se guardan en el navegador de cada persona y no se sincronizan entre equipos.
+
+El login separa a los usuarios, pero no es seguridad real: el repositorio es público y los archivos se pueden descargar sin iniciar sesión.
 
 ## Créditos y licencias
 

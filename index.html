@@ -31,7 +31,7 @@ svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;strok
 .campo{width:100%;padding:11px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg);font-size:16px;margin-bottom:12px}
 .campo::placeholder{color:var(--muted)}
 .err{color:var(--red);font-size:13px;min-height:20px;margin-bottom:6px}
-.login .btn{width:100%}.enl{background:none;border:0;color:var(--purple);font-size:13px;font-weight:600;padding:12px 6px 0}
+.login .btn{width:100%}
 .login small{display:block;color:var(--muted);font-size:12px;margin-top:16px}
 /* barra */
 header.top{position:sticky;top:0;z-index:30;height:var(--top);display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--bg);border-bottom:1px solid var(--border)}
@@ -160,7 +160,8 @@ const CAT={congenital:"Congénita / del desarrollo",degenerative:"Degenerativa",
 const TIPO={photo:"Fotografía",histology:"Histología",radiograph:"Radiografía",ct:"Tomografía",illustration:"Ilustración"};
 let tt;const toast=m=>{const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)};
 
-/* ───────── Usuarios (guardados en este navegador) ───────── */
+/* ───────── Usuarios fijos: no se pueden crear desde la app ───────── */
+const USUARIOS={"vxniel": {"nombre": "Vxniel", "sal": "aa8a29080d6de7ce0ae91b108487d2dd", "hash": "0348617f45922f25038dff1ed1719f4e90753a48d1d456de56ecb90e93202cb8"}, "claudio": {"nombre": "Claudio", "sal": "e10818f292c5ebf0b37ec4a452091610", "hash": "66ab8d9b721b0adf3d875a8353ce929b28918d11133e87e0dc12d5cc7aff1ac9"}};
 const K="atlasvet:";let mem={};
 const lee=(k,d)=>{try{const v=localStorage.getItem(K+k);return v===null?d:JSON.parse(v)}catch{return mem[k]??d}};
 const pon=(k,v)=>{mem[k]=v;try{localStorage.setItem(K+k,JSON.stringify(v));return true}catch{return false}};
@@ -175,46 +176,26 @@ let yo=null,mio=null;
 const VACIO=()=>({fav:[],hechas:[],notas:{},recientes:[]});
 const guardar=()=>{if(yo&&!pon("datos:"+yo,mio))toast("Este navegador no permite guardar datos")};
 function entrar(u){yo=u;mio={...VACIO(),...lee("datos:"+u,{})};pon("sesion",u);$("#login").hidden=true;$("#login").innerHTML="";$("#app").hidden=false;
-  $("#bCuenta").innerHTML=ic("user")+`<span class="solo-e">${esc(lee("usuarios",{})[u].nombre)}</span>`;ruta()}
+  $("#bCuenta").innerHTML=ic("user")+`<span class="solo-e">${esc(USUARIOS[u].nombre)}</span>`;ruta()}
 function salir(){quita("sesion");yo=mio=null;$$("dialog[open]").forEach(d=>d.close());$("#vista").innerHTML="";$("#app").hidden=true;verLogin()}
-function verLogin(crear){
-  const us=lee("usuarios",{}),ids=Object.keys(us);if(!ids.length)crear=true;
-  let sel=ids.length===1?ids[0]:null;const L=$("#login");L.hidden=false;
-  L.innerHTML=`<form novalidate><h1>Atlas Veterinario 3D</h1><div class="sub">${crear?"Crea tu usuario para empezar":"Ingresa tu usuario y contraseña"}</div>
-   ${crear?`<input class="campo" name="u" placeholder="Usuario" aria-label="Usuario" autocomplete="username" autocapitalize="words" maxlength="24">`:`<div class="usuarios">${ids.map(i=>`<button type="button" data-u="${esc(i)}" class="${i===sel?"on":""}">${esc(us[i].nombre)}</button>`).join("")}</div>`}
-   <input class="campo" name="p" type="password" placeholder="Contraseña" aria-label="Contraseña" autocomplete="${crear?"new":"current"}-password">
-   ${crear?`<input class="campo" name="p2" type="password" placeholder="Repite la contraseña" aria-label="Repite la contraseña" autocomplete="new-password">`:""}
-   <div class="err" role="alert"></div><button class="btn pri">${crear?"Crear usuario":"Ingresar"}</button>
-   ${crear&&!ids.length?"":`<button type="button" class="enl" data-cambia>${crear?"Ya tengo usuario":"Crear otro usuario"}</button>`}
-   <small>Tu usuario, notas y avance se guardan solo en este navegador.</small></form>`;
+function verLogin(){
+  const ids=Object.keys(USUARIOS);let sel=null;const L=$("#login");L.hidden=false;
+  L.innerHTML=`<form novalidate><h1>Atlas Veterinario 3D</h1><div class="sub">Ingresa tu usuario y contraseña</div>
+   <div class="usuarios">${ids.map(i=>`<button type="button" data-u="${i}" aria-pressed="false">${esc(USUARIOS[i].nombre)}</button>`).join("")}</div>
+   <input class="campo" name="p" type="password" placeholder="Contraseña" aria-label="Contraseña" autocomplete="current-password">
+   <div class="err" role="alert"></div><button class="btn pri">Ingresar</button>
+   <small>Tus notas y avance se guardan solo en este navegador.</small></form>`;
   const f=$("form",L),err=m=>$(".err",L).textContent=m;
-  $$("[data-u]",L).forEach(b=>b.onclick=()=>{sel=b.dataset.u;$$("[data-u]",L).forEach(x=>x.classList.toggle("on",x===b));f.p.focus()});
-  const c=$("[data-cambia]",L);if(c)c.onclick=()=>verLogin(!crear);
+  $$("[data-u]",L).forEach(b=>b.onclick=()=>{sel=b.dataset.u;$$("[data-u]",L).forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)});err("");f.p.focus()});
   f.onsubmit=async e=>{e.preventDefault();err("");const b=$(".btn.pri",f),pw=f.p.value;
     if(!globalThis.crypto?.subtle)return err("Abre la app por https para usar el login.");
-    if(crear){const nombre=f.u.value.trim(),u=norm(nombre);
-      if(u.length<2)return err("Escribe un usuario de al menos 2 letras.");
-      if(Object.hasOwn(us,u))return err("Ese usuario ya existe en este navegador.");
-      if(pw.length<6)return err("La contraseña necesita al menos 6 caracteres.");
-      if(pw!==f.p2.value)return err("Las contraseñas no coinciden.");
-      b.disabled=true;const sal=hex(crypto.getRandomValues(new Uint8Array(16)));
-      pon("usuarios",{...lee("usuarios",{}),[u]:{nombre,sal,hash:await clave(pw,sal)}});entrar(u);
-    }else{if(!sel)return err("Elige tu usuario.");if(!pw)return err("Escribe tu contraseña.");
-      b.disabled=true;const ok=await clave(pw,us[sel].sal)===us[sel].hash;b.disabled=false;
-      if(!ok){f.p.value="";f.p.focus();return err("Contraseña incorrecta.")}entrar(sel)}};
+    if(!sel)return err("Elige tu usuario.");if(!pw)return err("Escribe tu contraseña.");
+    b.disabled=true;const u=sel,ok=await clave(pw,USUARIOS[u].sal)===USUARIOS[u].hash;b.disabled=false;
+    if(!ok){f.p.value="";f.p.focus();return err("Contraseña incorrecta.")}entrar(u)};
 }
 function verCuenta(){
-  const us=lee("usuarios",{}),u=us[yo];
-  hoja("Mi cuenta",`<div class="cuerpo"><p style="margin-top:0">Sesión de <b>${esc(u.nombre)}</b>. ${mio.hechas.length} estudiadas, ${mio.fav.length} favoritas, ${Object.keys(mio.notas).length} con notas.</p>
-   <button class="btn pri" data-salir>Cerrar sesión</button>
-   <h3 style="font-size:15px;margin:24px 0 10px">Cambiar contraseña</h3><form><input class="campo" type="password" name="a" placeholder="Contraseña actual" aria-label="Contraseña actual" autocomplete="current-password"><input class="campo" type="password" name="n" placeholder="Contraseña nueva" aria-label="Contraseña nueva" autocomplete="new-password"><div class="err" role="alert"></div><button class="btn">Cambiar contraseña</button></form>
-   <h3 style="font-size:15px;margin:24px 0 6px">Eliminar usuario</h3><p class="nota-inf">Borra el usuario con sus notas, favoritos y avance de este navegador. No se puede deshacer.</p><button class="btn" style="color:var(--red)" data-borrar>Eliminar usuario</button></div>`);
-  const H=$("#hojaC");$("[data-salir]",H).onclick=salir;
-  $("form",H).onsubmit=async e=>{e.preventDefault();const f=e.target,er=$(".err",f);
-    if(f.n.value.length<6)return er.textContent="La nueva necesita al menos 6 caracteres.";
-    if(await clave(f.a.value,u.sal)!==u.hash)return er.textContent="La contraseña actual no es correcta.";
-    u.sal=hex(crypto.getRandomValues(new Uint8Array(16)));u.hash=await clave(f.n.value,u.sal);pon("usuarios",us);$("#dHoja").close();toast("Contraseña cambiada")};
-  let seguro=0;$("[data-borrar]",H).onclick=e=>{if(!seguro++){e.target.textContent="Toca otra vez para confirmar";return}delete us[yo];pon("usuarios",us);quita("datos:"+yo);salir()};
+  hoja("Mi cuenta",`<div class="cuerpo"><p style="margin-top:0">Sesión de <b>${esc(USUARIOS[yo].nombre)}</b>. ${mio.hechas.length} estudiadas, ${mio.fav.length} favoritas, ${Object.keys(mio.notas).length} con notas.</p><button class="btn pri" data-salir>Cerrar sesión</button></div>`);
+  $("[data-salir]",$("#hojaC")).onclick=salir;
 }
 
 /* ───────── Datos ───────── */
@@ -404,7 +385,7 @@ addEventListener("keydown",e=>{
 /* ───────── Arranque ───────── */
 $("#bBuscar").innerHTML=ic("buscar")+'<span class="solo-e">Buscar</span>';$("#bBuscar").onclick=abrirBuscar;$("#bCuenta").onclick=verCuenta;$("[data-cerrar]").innerHTML=ic("x");
 addEventListener("hashchange",ruta);
-const ses=lee("sesion",null);if(ses&&Object.hasOwn(lee("usuarios",{}),ses))entrar(ses);else verLogin();
+const ses=lee("sesion",null);if(ses&&Object.hasOwn(USUARIOS,ses))entrar(ses);else verLogin();
 cargar().then(ruta).catch(e=>{console.error(e);$("#vista").innerHTML=`<main class="wrap"><h1>No se pudieron cargar los datos</h1><p>${location.protocol==="file:"?"Esta app no funciona abriendo el archivo directo. Súbela a GitHub Pages.":"Revisa que datos.json y visor3d.js estén junto a index.html en el repositorio, y recarga la página."}</p></main>`});
 </script>
 </body>
