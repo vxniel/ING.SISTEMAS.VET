@@ -159,7 +159,7 @@ footer{border-top:1px solid var(--border);margin-top:44px;padding-top:16px;font-
 <div id="app" hidden>
   <header class="top">
     <a class="marca" href="#/">Mapa Clickeable General</a>
-    <nav id="nav" aria-label="Secciones"><a href="#/">Inicio</a><a href="#/patologias">Patologías</a><a href="#/mio">Mi estudio</a><a href="#/creditos">Créditos</a></nav>
+    <nav id="nav" aria-label="Secciones"><a href="#/">Inicio</a><a href="#/patologias">Patologías</a><a href="#/mio">Mi estudio</a><a href="#/creditos" id="nCred" hidden>Créditos</a></nav>
     <button class="btn pri" id="bAsis" aria-label="Asistente"></button>
     <button class="btn" id="bBuscar" aria-label="Buscar"></button>
     <button class="btn" id="bCuenta" aria-label="Mi cuenta"></button>
@@ -175,7 +175,7 @@ footer{border-top:1px solid var(--border);margin-top:44px;padding-top:16px;font-
 
 <script type="module">
 /* ───────── Versión: si hay una más nueva publicada, la carga sola ───────── */
-const VERSION="2026.12.27-2",conV=u=>u+"?v="+VERSION;
+const VERSION="2026.12.27-3",conV=u=>u+"?v="+VERSION;
 async function hayNueva(){try{const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});const v=r.ok?(await r.text()).trim():"";return /^[\w.-]{3,20}$/.test(v)&&v!==VERSION?v:""}catch{return ""}}
 hayNueva().then(async v=>{if(!v)return;try{if(sessionStorage.getItem("atlasvet:probada")===v)return;sessionStorage.setItem("atlasvet:probada",v);await fetch(location.pathname,{cache:"reload"})}catch{return}location.reload()});
 let ultRev=Date.now();document.addEventListener("visibilitychange",async()=>{if(document.hidden||Date.now()-ultRev<6e4)return;ultRev=Date.now();if(await hayNueva())toast("Hay una versión nueva. Recarga la página.")});
@@ -203,10 +203,12 @@ async function clave(pw,sal,it=250000){
   return hex(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode(sal),iterations:it},k,256));
 }
 const norm=u=>u.trim().toLowerCase();
+// La sección Créditos solo la ve este usuario; los demás tienen las fuentes en CREDITOS.md.
+const verCred=()=>yo==="vxniel";
 let marcarFicha=null,yo=null,mio=null,asis=null,Voz=null,sinLeer=0;
 const VACIO=()=>({fav:[],hechas:[],notas:{},recientes:[]});
 const guardar=()=>{if(yo&&!pon("datos:"+yo,mio))toast("Este navegador no permite guardar datos")};
-function entrar(u,fija=true){yo=u;mio={...VACIO(),...lee("datos:"+u,{})};if(fija)pon("sesion",u);else{quita("sesion");try{sessionStorage.setItem(K+"sesion",u)}catch{}}$("#login").hidden=true;$("#login").innerHTML="";$("#app").hidden=false;
+function entrar(u,fija=true){yo=u;mio={...VACIO(),...lee("datos:"+u,{})};if(fija)pon("sesion",u);else{quita("sesion");try{sessionStorage.setItem(K+"sesion",u)}catch{}}$("#login").hidden=true;$("#login").innerHTML="";$("#app").hidden=false;$("#nCred").hidden=!verCred();
   $("#bCuenta").innerHTML=ic("user")+`<span class="solo-e">${esc(USUARIOS[u].nombre)}</span>`;ruta()}
 function salir(){asis?.cerrar();quita("sesion");try{sessionStorage.removeItem(K+"sesion")}catch{}yo=mio=null;$$("dialog[open]").forEach(d=>d.close());$("#vista").innerHTML="";$("#app").hidden=true;verLogin()}
 function verLogin(){
@@ -278,7 +280,7 @@ const rev=r=>r.status==="reviewed"?`<span class="chip g">Revisado por ${esc(r.by
 const esencial=k=>k.length?`<section class="esen"><h2 class="tit">Lo esencial</h2><ol>${k.map(x=>`<li>${x}</li>`).join("")}</ol></section>`:"";
 const refs=r=>r.length?`<h2 class="sec">Fuentes</h2><ol class="refs">${r.map(x=>`<li>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noreferrer">${esc(x.title)}</a>`:esc(x.title)}${x.year?` (${x.year})`:""}</li>`).join("")}</ol>`:"";
 const fotos=ids=>ids.length?`<div class="fotos">${ids.map(i=>D.media[i]).filter(Boolean).map(m=>`<figure><a href="${esc(m.url)}" target="_blank" rel="noreferrer"><img src="${esc(m.url)}" alt="${esc(m.cap||TIPO[m.tipo])}" loading="lazy"></a><figcaption><b>${TIPO[m.tipo]}</b>${m.tinc?` · Tinción ${esc(m.tinc)}`:""}${m.mag?` · ${m.mag}x`:""}<br>${esc(m.cap)}<small>${esc(m.autor)} · ${esc(m.lic)}</small></figcaption></figure>`).join("")}</div>`:`<p class="nota-inf" style="margin-top:14px">Todavía no hay imágenes.</p>`;
-const pieLegal=`<footer>Material de estudio. No reemplaza el diagnóstico ni la consulta veterinaria. Basado en <a href="https://vet-atlas.ketbome.com/es/" target="_blank" rel="noreferrer">Vet Atlas</a>, uso sin fines comerciales. <a href="#/creditos">Créditos y licencias</a></footer>`;
+const pieLegal={toString:()=>`<footer>Material de estudio. No reemplaza el diagnóstico ni la consulta veterinaria. Basado en <a href="https://vet-atlas.ketbome.com/es/" target="_blank" rel="noreferrer">Vet Atlas</a> (textos CC BY-SA 4.0), uso sin fines comerciales. ${verCred()?`<a href="#/creditos">Créditos y licencias</a>`:`<a href="https://github.com/vxniel/ING.SISTEMAS.VET/blob/main/CREDITOS.md" target="_blank" rel="noreferrer">Fuentes</a>`}</footer>`};
 const tarjE=e=>`<a class="card" href="${href(e.id)}"><b>${esc(e.t)}</b><br><i lang="la">${esc(e.nav)}</i><p>${esc(SP[sisDe(e).esp].nombre)} · ${NC[sisDe(e).mat]}</p></a>`;
 const tarjP=p=>`<a class="card" href="#/patologia/${p.id}"><b>${esc(p.t)}</b><p>${p.s}</p></a>`;
 function hoja(t,h){$("#hojaT").textContent=t;$("#hojaC").innerHTML=h;const d=$("#dHoja");if(!d.open)d.showModal()}
@@ -396,8 +398,8 @@ function ruta(){
   const era=!!ctx&&!ctx.orbita&&!!$(".atlas");
   const e3=r[0]==="3d"&&E[r.slice(1).join(".")],e=E[r.join(".")],s=S[r.slice(0,2).join(".")];let t="";
   
-  if(!r.length)inicio();else if(e3){pieza(e3,q);t=e3.t}else if(r[0]==="patologia"&&P[r[1]]){patologia(P[r[1]]);t=P[r[1]].t}
-  else if(r[0]==="patologias"){patologias();t="Patologías"}else if(r[0]==="mio"){miEstudio();t="Mi estudio"}else if(r[0]==="creditos"){creditos();t="Créditos"}
+  if(!r.length||(r[0]==="creditos"&&!verCred()))inicio();else if(e3){pieza(e3,q);t=e3.t}else if(r[0]==="patologia"&&P[r[1]]){patologia(P[r[1]]);t=P[r[1]].t}
+  else if(r[0]==="patologias"){patologias();t="Patologías"}else if(r[0]==="mio"){miEstudio();t="Mi estudio"}else if(r[0]==="creditos"&&verCred()){creditos();t="Créditos"}
   else if(r.length===3&&e){atlas(s,e,q);t=e.t}else if(r.length===2&&s){atlas(s,null,q);t=s.nombre+", "+SP[s.esp].nombre}else if(r.length===1&&SP[r[0]]){especie(r[0]);t=SP[r[0]].nombre}
   else{ctx=null;$("#vista").innerHTML=`<main class="wrap"><h1>No encontramos esa página</h1><p>Puede que la estructura haya cambiado de nombre.</p><a class="btn pri" href="#/">Volver al inicio</a></main>`}
   document.title=(t?t+" · ":"")+"Mapa Clickeable General";if(!(era&&$(".atlas")))scrollTo(0,0);asis?.rapidas()}
