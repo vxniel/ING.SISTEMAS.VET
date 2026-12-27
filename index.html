@@ -180,7 +180,7 @@ footer{border-top:1px solid var(--border);margin-top:44px;padding-top:16px;font-
 
 <script type="module">
 /* ───────── Versión: si hay una más nueva publicada, la carga sola ───────── */
-const VERSION="2026.12.27-5",conV=u=>u+"?v="+VERSION;
+const VERSION="2026.12.27-6",conV=u=>u+"?v="+VERSION;
 async function hayNueva(){try{const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});const v=r.ok?(await r.text()).trim():"";return /^[\w.-]{3,20}$/.test(v)&&v!==VERSION?v:""}catch{return ""}}
 hayNueva().then(async v=>{if(!v)return;try{if(sessionStorage.getItem("atlasvet:probada")===v)return;sessionStorage.setItem("atlasvet:probada",v);await fetch(location.pathname,{cache:"reload"})}catch{return}location.reload()});
 let ultRev=Date.now();document.addEventListener("visibilitychange",async()=>{if(document.hidden||Date.now()-ultRev<6e4)return;ultRev=Date.now();if(await hayNueva())toast("Hay una versión nueva. Recarga la página.")});
