@@ -18,9 +18,16 @@ No funciona abriendo `index.html` con doble clic: necesita estar en un servidor.
 |---|---|
 | `index.html` | Interfaz, login y lógica de la app |
 | `visor3d.js` | Motor 3D (incluye three.js, camera-controls, three-mesh-bvh y Fuse.js, con sus licencias al final del archivo) |
+| `asistente.js` | Asistente: voz, preguntas, quiz y conexión opcional con Claude |
 | `datos.json` | Especies, sistemas, estructuras, patologías, imágenes y fuentes |
 | `textos.json` | Textos completos de las fichas |
 | `modelo-*.glb` | 16 modelos 3D: 4 especies por 4 sistemas |
+
+## Asistente
+
+- Lee en voz alta cada pieza al tocarla (se puede apagar).
+- Sin clave responde con los textos del atlas, controla el visor y arma quizzes.
+- Con una clave de la API de Claude responde preguntas abiertas de veterinaria. Cada persona pega la suya en Ajustes y queda solo en su navegador. **Nunca escribas una clave en estos archivos: el repositorio es público.**
 
 ## Sobre el login
 
