@@ -175,7 +175,7 @@ footer{border-top:1px solid var(--border);margin-top:44px;padding-top:16px;font-
 
 <script type="module">
 /* ───────── Versión: si hay una más nueva publicada, la carga sola ───────── */
-const VERSION="2026.12.27-3",conV=u=>u+"?v="+VERSION;
+const VERSION="2026.12.27-4",conV=u=>u+"?v="+VERSION;
 async function hayNueva(){try{const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});const v=r.ok?(await r.text()).trim():"";return /^[\w.-]{3,20}$/.test(v)&&v!==VERSION?v:""}catch{return ""}}
 hayNueva().then(async v=>{if(!v)return;try{if(sessionStorage.getItem("atlasvet:probada")===v)return;sessionStorage.setItem("atlasvet:probada",v);await fetch(location.pathname,{cache:"reload"})}catch{return}location.reload()});
 let ultRev=Date.now();document.addEventListener("visibilitychange",async()=>{if(document.hidden||Date.now()-ultRev<6e4)return;ultRev=Date.now();if(await hayNueva())toast("Hay una versión nueva. Recarga la página.")});
@@ -229,7 +229,7 @@ function verLogin(){
     if(rec)pon("recordado",{u:x.nombre,p:pw});else quita("recordado");entrar(u,rec)};
 }
 function verCuenta(){
-  hoja("Mi cuenta",`<div class="cuerpo"><p style="margin-top:0">Sesión de <b>${esc(USUARIOS[yo].nombre)}</b>. ${mio.hechas.length} estudiadas, ${mio.fav.length} favoritas, ${Object.keys(mio.notas).length} con notas.</p><button class="btn pri" data-salir>Cerrar sesión</button></div>`);
+  hoja("Mi cuenta",`<div class="cuerpo"><p style="margin-top:0">Sesión de <b>${esc(USUARIOS[yo].nombre)}</b>. ${mio.hechas.length} estudiadas, ${mio.fav.length} favoritas, ${Object.keys(mio.notas).length} con notas.</p><button class="btn pri" data-salir>Cerrar sesión</button><p class="nota-inf" style="margin:18px 0 0"><a href="https://github.com/vxniel/ING.SISTEMAS.VET/blob/main/CREDITOS.md" target="_blank" rel="noreferrer" style="color:inherit">Licencias</a></p></div>`);
   $("[data-salir]",$("#hojaC")).onclick=salir;
 }
 
@@ -279,8 +279,8 @@ function ponVista(p){V.vista=p;visor?.vista(p);pintarUI();urlVista()}
 const rev=r=>r.status==="reviewed"?`<span class="chip g">Revisado por ${esc(r.by||"un veterinario")}</span>`:r.status==="sourced"?`<span class="chip g">Basado en fuentes, sin firma veterinaria</span>`:`<span class="chip o">Borrador sin revisión veterinaria</span>`;
 const esencial=k=>k.length?`<section class="esen"><h2 class="tit">Lo esencial</h2><ol>${k.map(x=>`<li>${x}</li>`).join("")}</ol></section>`:"";
 const refs=r=>r.length?`<h2 class="sec">Fuentes</h2><ol class="refs">${r.map(x=>`<li>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noreferrer">${esc(x.title)}</a>`:esc(x.title)}${x.year?` (${x.year})`:""}</li>`).join("")}</ol>`:"";
-const fotos=ids=>ids.length?`<div class="fotos">${ids.map(i=>D.media[i]).filter(Boolean).map(m=>`<figure><a href="${esc(m.url)}" target="_blank" rel="noreferrer"><img src="${esc(m.url)}" alt="${esc(m.cap||TIPO[m.tipo])}" loading="lazy"></a><figcaption><b>${TIPO[m.tipo]}</b>${m.tinc?` · Tinción ${esc(m.tinc)}`:""}${m.mag?` · ${m.mag}x`:""}<br>${esc(m.cap)}<small>${esc(m.autor)} · ${esc(m.lic)}</small></figcaption></figure>`).join("")}</div>`:`<p class="nota-inf" style="margin-top:14px">Todavía no hay imágenes.</p>`;
-const pieLegal={toString:()=>`<footer>Material de estudio. No reemplaza el diagnóstico ni la consulta veterinaria. Basado en <a href="https://vet-atlas.ketbome.com/es/" target="_blank" rel="noreferrer">Vet Atlas</a> (textos CC BY-SA 4.0), uso sin fines comerciales. ${verCred()?`<a href="#/creditos">Créditos y licencias</a>`:`<a href="https://github.com/vxniel/ING.SISTEMAS.VET/blob/main/CREDITOS.md" target="_blank" rel="noreferrer">Fuentes</a>`}</footer>`};
+const fotos=ids=>ids.length?`<div class="fotos">${ids.map(i=>D.media[i]).filter(Boolean).map(m=>`<figure><a href="${esc(m.url)}" target="_blank" rel="noreferrer"><img src="${esc(m.url)}" alt="${esc(m.cap||TIPO[m.tipo])}" loading="lazy"></a><figcaption><b>${TIPO[m.tipo]}</b>${m.tinc?` · Tinción ${esc(m.tinc)}`:""}${m.mag?` · ${m.mag}x`:""}<br>${esc(m.cap)}</figcaption></figure>`).join("")}</div>`:`<p class="nota-inf" style="margin-top:14px">Todavía no hay imágenes.</p>`;
+const pieLegal=`<footer>Material de estudio. No reemplaza el diagnóstico ni la consulta veterinaria.</footer>`;
 const tarjE=e=>`<a class="card" href="${href(e.id)}"><b>${esc(e.t)}</b><br><i lang="la">${esc(e.nav)}</i><p>${esc(SP[sisDe(e).esp].nombre)} · ${NC[sisDe(e).mat]}</p></a>`;
 const tarjP=p=>`<a class="card" href="#/patologia/${p.id}"><b>${esc(p.t)}</b><p>${p.s}</p></a>`;
 function hoja(t,h){$("#hojaT").textContent=t;$("#hojaC").innerHTML=h;const d=$("#dHoja");if(!d.open)d.showModal()}
@@ -306,7 +306,7 @@ const conDesliz=r=>{$("[data-sep]",r).oninput=e=>{V.separar=+e.target.value;camb
 const escenaH=()=>`<section class="escena" aria-label="Modelo 3D"><div class="lienzo" id="lienzo"><div class="aviso" id="aviso"></div>
   <div class="info">${ctx.solo?`<b>${esc(ctx.est.t)}</b><i lang="la">${esc(ctx.est.nav)}</i><br><a class="btn" href="${href(ctx.est.id)}">${ic("volver")}Volver a la ficha</a>`:`<b>${esc(SP[ctx.sis.esp].nombre)} · ${NC[ctx.sis.mat]}</b><span data-nv></span>`}</div>
   <div class="rosa" role="group" aria-label="Orientación">${[["dorsal",50,16],["ventral",50,84],["cranial",14,50],["caudal",86,50],["lateral-left",39,50],["lateral-right",61,50]].map(([p,x,y])=>`<button data-v="${p}" title="${VISTAS[p][0]}" aria-label="${VISTAS[p][0]}" style="left:${x}%;top:${y}%${p.startsWith("lat")?";width:30px;height:30px;font-size:10px":""}">${VISTAS[p][1]}</button>`).join("")}</div>
-  <div class="credito">Modelo: ${esc(F[ctx.est?.fuente||ctx.sis.fuente]?.name)}, ${esc(F[ctx.est?.fuente||ctx.sis.fuente]?.license)}</div></div>
+  </div>
   <div class="ctrl"><select class="btn solo-m" data-sv aria-label="Vista"><option value="">Vista libre</option>${Object.entries(VISTAS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select>
   ${ctx.solo?"":`<button class="btn solo-m" data-h="lista">${ic("lista")}Piezas</button><button class="btn solo-m" data-h="disec">${ic("capas")}Disección</button><button class="btn" data-aislar title="Aislar (I)">${ic("aislar")}Aislar</button>`}
   <span class="solo-e fila" data-des>${desliz()}</span><button class="btn ico solo-m" data-h="ajustes" aria-label="Separar y atenuar">${ic("ajustes")}</button>
@@ -361,14 +361,14 @@ function atlas(sis,est,q){
 function resumen(s){const a=avance(s.id);$("#ficha").scrollTop=0;$("#ficha").innerHTML=`<article class="ficha"><div class="migas"><a href="#/${s.esp}">${esc(SP[s.esp].nombre)}</a></div><h1>${esc(s.nombre)}</h1><p>Toca una pieza del modelo o elígela en la lista para abrir su ficha.</p><p class="nota-inf">${a.h} de ${a.t} estructuras estudiadas</p><div class="barra"><span style="width:${a.h/a.t*100}%"></span></div>${s.regiones.map(r=>{const x=delSis(s.id).filter(e=>e.reg===r.id);return x.length?`<h2 class="sec" style="margin-top:24px">${esc(r.nombre)}</h2><div class="fila" style="margin:0">${x.map(e=>`<a class="btn" href="${href(e.id)}">${esc(e.t)}</a>`).join("")}</div>`:""}).join("")}</article>`}
 async function ficha(e){
   mio.recientes=[e.id,...mio.recientes.filter(x=>x!==e.id)].slice(0,12);guardar();
-  const s=sisDe(e),B=$("#ficha"),fu=F[e.fuente];B.scrollTop=0;
+  const s=sisDe(e),B=$("#ficha");B.scrollTop=0;
   B.innerHTML=`<article class="ficha"><div class="migas"><a href="#/${s.esp}">${esc(SP[s.esp].nombre)}</a> / <a href="${href(s.id)}">${esc(s.nombre)}</a></div><h1>${esc(e.t)}</h1><p class="la" lang="la">${esc(e.nav)}</p><p>${e.s}</p>
    <div class="fila">${rev(e.rev)}<span class="chip">${e.par?"Par (izquierdo y derecho)":"Impar"}</span></div>
    <div class="fila"><button class="btn" data-hecha></button><button class="btn" data-fav></button><a class="btn" href="#/3d/${e.id.split(".").join("/")}">${ic("cubo")}Pieza sola</a><button class="btn" data-oir>${ic("voz")}Escuchar todo</button><button class="btn" data-preg>${ic("chat")}Preguntar</button></div>
-   ${e.fid==="illustrative"?`<p class="nota-inf">Esta pieza es una forma esquemática, no un escaneo.</p>`:""}${fu?`<p class="nota-inf">Modelo 3D: <a href="${esc(fu.url)}" target="_blank" rel="noreferrer">${esc(fu.name)}</a>, ${esc(fu.license)}</p>`:""}
+   ${e.fid==="illustrative"?`<p class="nota-inf">Esta pieza es una forma esquemática, no un escaneo.</p>`:""}
    <div data-k></div><div class="tabs" role="tablist">${[["desc","Descripción"],["pat",`Patologías (${e.pat.length})`],["img",`Imágenes (${e.med.length})`],["nota","Mis notas"]].map(([k,t])=>`<button role="tab" data-t="${k}">${t}</button>`).join("")}</div><div data-c></div>
    ${e.rel.length?`<h2 class="sec">Estructuras relacionadas</h2><div class="fila" style="margin:0">${e.rel.map(i=>E[i]).filter(Boolean).map(r=>`<a class="btn" href="${href(r.id)}">${esc(r.t)}</a>`).join("")}</div>`:""}${refs(e.refs)}
-   <footer>Material de estudio. No reemplaza la consulta veterinaria. <a href="https://vet-atlas.ketbome.com/es/${e.id.split(".").join("/")}/" target="_blank" rel="noreferrer">Ver ficha original</a> · <a href="https://github.com/Ketbome/vet-atlas/issues/new/choose" target="_blank" rel="noreferrer">Avisar un error al autor</a></footer></article>`;
+   <footer>Material de estudio. No reemplaza la consulta veterinaria.</footer></article>`;
   $("[data-oir]",B).onclick=()=>leerFicha(e,true);$("[data-preg]",B).onclick=()=>asis.mostrar(true);
   const marca=()=>{const h=mio.hechas.includes(e.id),f=mio.fav.includes(e.id),bh=$("[data-hecha]",B),bf=$("[data-fav]",B);bh.classList.toggle("on",h);bh.innerHTML=ic("ok")+(h?"Estudiada":"Marcar estudiada");bf.classList.toggle("on",f);bf.innerHTML=ic("estrella")+(f?"En favoritos":"Favorito")};
   const alt=(k)=>{mio[k]=mio[k].includes(e.id)?mio[k].filter(x=>x!==e.id):[...mio[k],e.id];guardar();marca()};
