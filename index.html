@@ -25,9 +25,7 @@ svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;strok
 .login form{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:34px 28px;width:340px;max-width:100%;text-align:center;margin:auto}
 .login h1{font-size:22px;font-weight:800;color:var(--orange)}
 .login .sub{font-size:13px;color:var(--muted);margin:6px 0 20px}
-.usuarios{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.usuarios button{flex:1 1 40%;min-height:42px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--muted);font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis}
-.usuarios button.on{background:var(--purple);border-color:var(--purple);color:var(--ink)}
+.recordar{display:flex;align-items:center;gap:9px;min-height:40px;font-size:14px;color:var(--muted);text-align:left;cursor:pointer}.recordar input{width:18px;height:18px}
 .campo{width:100%;padding:11px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg);font-size:16px;margin-bottom:12px}
 .campo::placeholder{color:var(--muted)}
 .err{color:var(--red);font-size:13px;min-height:20px;margin-bottom:6px}
@@ -191,23 +189,25 @@ const norm=u=>u.trim().toLowerCase();
 let yo=null,mio=null,asis=null,Voz=null,sinLeer=0;
 const VACIO=()=>({fav:[],hechas:[],notas:{},recientes:[]});
 const guardar=()=>{if(yo&&!pon("datos:"+yo,mio))toast("Este navegador no permite guardar datos")};
-function entrar(u){yo=u;mio={...VACIO(),...lee("datos:"+u,{})};pon("sesion",u);$("#login").hidden=true;$("#login").innerHTML="";$("#app").hidden=false;
+function entrar(u,fija=true){yo=u;mio={...VACIO(),...lee("datos:"+u,{})};if(fija)pon("sesion",u);else{quita("sesion");try{sessionStorage.setItem(K+"sesion",u)}catch{}}$("#login").hidden=true;$("#login").innerHTML="";$("#app").hidden=false;
   $("#bCuenta").innerHTML=ic("user")+`<span class="solo-e">${esc(USUARIOS[u].nombre)}</span>`;ruta()}
-function salir(){asis?.cerrar();quita("sesion");yo=mio=null;$$("dialog[open]").forEach(d=>d.close());$("#vista").innerHTML="";$("#app").hidden=true;verLogin()}
+function salir(){asis?.cerrar();quita("sesion");try{sessionStorage.removeItem(K+"sesion")}catch{}yo=mio=null;$$("dialog[open]").forEach(d=>d.close());$("#vista").innerHTML="";$("#app").hidden=true;verLogin()}
 function verLogin(){
-  const ids=Object.keys(USUARIOS);let sel=null;const L=$("#login");L.hidden=false;
+  const L=$("#login"),g=lee("recordado",null);L.hidden=false;
   L.innerHTML=`<form novalidate><h1>Atlas Veterinario 3D</h1><div class="sub">Ingresa tu usuario y contraseña</div>
-   <div class="usuarios">${ids.map(i=>`<button type="button" data-u="${i}" aria-pressed="false">${esc(USUARIOS[i].nombre)}</button>`).join("")}</div>
+   <input class="campo" name="u" placeholder="Usuario" aria-label="Usuario" autocomplete="username" autocapitalize="none" spellcheck="false">
    <input class="campo" name="p" type="password" placeholder="Contraseña" aria-label="Contraseña" autocomplete="current-password">
+   <label class="recordar"><input type="checkbox" name="r"> Recordar usuario y contraseña</label>
    <div class="err" role="alert"></div><button class="btn pri">Ingresar</button>
    <small>Tus notas y avance se guardan solo en este navegador.</small></form>`;
   const f=$("form",L),err=m=>$(".err",L).textContent=m;
-  $$("[data-u]",L).forEach(b=>b.onclick=()=>{sel=b.dataset.u;$$("[data-u]",L).forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)});err("");f.p.focus()});
-  f.onsubmit=async e=>{e.preventDefault();err("");const b=$(".btn.pri",f),pw=f.p.value;
+  if(g){f.u.value=g.u;f.p.value=g.p;f.r.checked=true}
+  f.onsubmit=async e=>{e.preventDefault();err("");const b=$(".btn.pri",f),pw=f.p.value,u=f.u.value.trim().toLowerCase(),rec=f.r.checked;
     if(!globalThis.crypto?.subtle)return err("Abre la app por https para usar el login.");
-    if(!sel)return err("Elige tu usuario.");if(!pw)return err("Escribe tu contraseña.");
-    b.disabled=true;const u=sel,ok=await clave(pw,USUARIOS[u].sal)===USUARIOS[u].hash;b.disabled=false;
-    if(!ok){f.p.value="";f.p.focus();return err("Contraseña incorrecta.")}entrar(u)};
+    if(!u){f.u.focus();return err("Escribe tu usuario.")}if(!pw){f.p.focus();return err("Escribe tu contraseña.")}
+    b.disabled=true;const x=Object.hasOwn(USUARIOS,u)?USUARIOS[u]:null,ok=await clave(pw,x?.sal||"-")===x?.hash;b.disabled=false;
+    if(!ok){f.p.value="";f.p.focus();return err("Usuario o contraseña incorrectos.")}
+    if(rec)pon("recordado",{u:x.nombre,p:pw});else quita("recordado");entrar(u,rec)};
 }
 function verCuenta(){
   hoja("Mi cuenta",`<div class="cuerpo"><p style="margin-top:0">Sesión de <b>${esc(USUARIOS[yo].nombre)}</b>. ${mio.hechas.length} estudiadas, ${mio.fav.length} favoritas, ${Object.keys(mio.notas).length} con notas.</p><button class="btn pri" data-salir>Cerrar sesión</button></div>`);
@@ -406,7 +406,7 @@ addEventListener("keydown",e=>{
 /* ───────── Arranque ───────── */
 $("#bBuscar").innerHTML=ic("buscar")+'<span class="solo-e">Buscar</span>';$("#bBuscar").onclick=abrirBuscar;$("#bCuenta").onclick=verCuenta;$("#bAsis").innerHTML=ic("chat")+'<span class="solo-e">Asistente</span>';$("#bAsis").onclick=()=>asis?.mostrar();$("#leyendo").innerHTML=ic("parar")+"Detener lectura";$("#leyendo").onclick=()=>Voz.callar();$("[data-cerrar]").innerHTML=ic("x");
 addEventListener("hashchange",ruta);
-const ses=lee("sesion",null);if(ses&&Object.hasOwn(USUARIOS,ses))entrar(ses);else verLogin();
+let ses=lee("sesion",null),fija=!!ses;try{ses=ses||sessionStorage.getItem(K+"sesion")}catch{}if(ses&&Object.hasOwn(USUARIOS,ses))entrar(ses,fija);else verLogin();
 cargar().then(ruta).catch(e=>{console.error(e);$("#vista").innerHTML=`<main class="wrap"><h1>No se pudieron cargar los datos</h1><p>${location.protocol==="file:"?"Esta app no funciona abriendo el archivo directo. Súbela a GitHub Pages.":"Revisa que datos.json, visor3d.js y asistente.js estén junto a index.html en el repositorio, y recarga la página."}</p></main>`});
 </script>
 </body>
