@@ -24,7 +24,7 @@ svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;strok
 .login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px;overflow:auto}
 .login form{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:34px 28px;width:340px;max-width:100%;text-align:center;margin:auto}
 .login h1{font-size:22px;font-weight:800;color:var(--orange)}
-.login .sub{font-size:13px;color:var(--muted);margin:6px 0 20px}
+.login h1 span{display:block;color:var(--text);font-size:18px;font-weight:700;margin-top:4px}.login .sub{font-size:13px;color:var(--muted);margin:6px 0 20px}
 .recordar{display:flex;align-items:center;gap:9px;min-height:40px;font-size:14px;color:var(--muted);text-align:left;cursor:pointer}.recordar input{width:18px;height:18px}
 .campo{width:100%;padding:11px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg);font-size:16px;margin-bottom:12px}
 .campo::placeholder{color:var(--muted)}
@@ -185,7 +185,7 @@ footer{border-top:1px solid var(--border);margin-top:44px;padding-top:16px;font-
 
 <script type="module">
 /* ───────── Versión: si hay una más nueva publicada, la carga sola ───────── */
-const VERSION="2026.12.27-7",conV=u=>u+"?v="+VERSION;
+const VERSION="2026.12.27-8",conV=u=>u+"?v="+VERSION;
 async function hayNueva(){try{const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});const v=r.ok?(await r.text()).trim():"";return /^[\w.-]{3,20}$/.test(v)&&v!==VERSION?v:""}catch{return ""}}
 hayNueva().then(async v=>{if(!v)return;try{if(sessionStorage.getItem("atlasvet:probada")===v)return;sessionStorage.setItem("atlasvet:probada",v);await fetch(location.pathname,{cache:"reload"})}catch{return}location.reload()});
 let ultRev=Date.now();document.addEventListener("visibilitychange",async()=>{if(document.hidden||Date.now()-ultRev<6e4)return;ultRev=Date.now();if(await hayNueva())toast("Hay una versión nueva. Recarga la página.")});
@@ -223,7 +223,7 @@ function entrar(u,fija=true){yo=u;mio={...VACIO(),...lee("datos:"+u,{})};if(fija
 function salir(){asis?.cerrar();quita("sesion");try{sessionStorage.removeItem(K+"sesion")}catch{}yo=mio=null;$$("dialog[open]").forEach(d=>d.close());$("#vista").innerHTML="";$("#app").hidden=true;verLogin()}
 function verLogin(){
   const L=$("#login"),g=lee("recordado",null);L.hidden=false;
-  L.innerHTML=`<form novalidate><h1>Mapa Clickeable General</h1><div class="sub">Ingresa tu usuario y contraseña</div>
+  L.innerHTML=`<form novalidate><h1>Ingeniería en Sistemas<span>Medicina Veterinaria</span></h1><div class="sub">Ingresa tu usuario y contraseña</div>
    <input class="campo" name="u" placeholder="Usuario" aria-label="Usuario" autocomplete="username" autocapitalize="none" spellcheck="false">
    <input class="campo" name="p" type="password" placeholder="Contraseña" aria-label="Contraseña" autocomplete="current-password">
    <label class="recordar"><input type="checkbox" name="r"> Recordar usuario y contraseña</label>
