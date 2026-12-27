@@ -20,8 +20,13 @@ No funciona abriendo `index.html` con doble clic: necesita estar en un servidor.
 | `visor3d.js` | Motor 3D (incluye three.js, camera-controls, three-mesh-bvh y Fuse.js, con sus licencias al final del archivo) |
 | `asistente.js` | Asistente: voz, preguntas, quiz y conexión opcional con Claude |
 | `datos.json` | Especies, sistemas, estructuras, patologías, imágenes y fuentes |
+| `version.txt` | Número de la versión publicada |
 | `textos.json` | Textos completos de las fichas |
 | `modelo-*.glb` | 16 modelos 3D: 4 especies por 4 sistemas |
+
+## Al publicar un cambio
+
+Cambia el número en `version.txt` y en la constante `VERSION` de `index.html` (deben ser iguales). Así los navegadores cargan solos la versión nueva.
 
 ## Asistente
 

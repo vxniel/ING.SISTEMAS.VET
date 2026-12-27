@@ -115,6 +115,9 @@ dialog .cuerpo{padding:16px}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;font-weight:700;z-index:200}
 footer{border-top:1px solid var(--border);margin-top:44px;padding-top:16px;font-size:12px;color:var(--muted)}
 .solo{height:calc(100dvh - var(--top))}.solo .info{font-size:13px}.solo .info b{font-size:20px}
+/* marca de agua */
+.watermark{position:fixed;bottom:14px;right:18px;z-index:20;font-size:11px;font-weight:700;color:rgba(88,166,255,.3);letter-spacing:.08em;text-transform:uppercase;pointer-events:none;user-select:none}.watermark span{color:rgba(88,166,255,.5)}
+.firma{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}.firma b{color:var(--orange)}
 /* asistente */
 #asis{position:fixed;right:0;top:var(--top);bottom:0;width:400px;z-index:35;display:flex;flex-direction:column;background:var(--card);border-left:1px solid var(--border)}
 #asis .cab{position:static}#asis .cab small{display:block;color:var(--muted);font-size:12px;font-weight:600}#asis .cab .fila{gap:6px;flex-wrap:nowrap}
@@ -141,6 +144,7 @@ footer{border-top:1px solid var(--border);margin-top:44px;padding-top:16px;font-
  .atlas{display:block;height:auto}.lado.izq{display:none}.lado.der{border:0;background:none}
  .escena{height:58dvh;min-height:380px}.solo .escena,.solo{height:calc(100dvh - var(--top) - 54px)}
  #asis{left:0;width:auto;top:auto;bottom:calc(54px + env(safe-area-inset-bottom));height:60dvh;border:0;border-top:1px solid var(--orange);border-radius:16px 16px 0 0}#aForm{padding-bottom:10px}#leyendo{left:12px;bottom:calc(66px + env(safe-area-inset-bottom))}#selec{right:12px;left:12px;justify-content:center}.con-asis .escena{height:calc(40dvh - 110px);min-height:0}.con-asis .escena .ctrl,.con-asis .credito,.con-asis .info{display:none}.con-asis #leyendo{bottom:auto;top:calc(var(--top) + 6px);left:12px}
+ .watermark{bottom:calc(64px + env(safe-area-inset-bottom));right:12px}
  .solo-m{display:inline-flex}.solo-e,.rosa,.atajos-b{display:none!important}
  .ctrl{gap:6px;padding:6px 8px;flex-wrap:nowrap;overflow-x:auto}.ctrl .btn{min-height:44px;padding:0 11px;flex:none}.ctrl .btn.ico{width:44px;padding:0}.ctrl label{flex:none}
  .pat{grid-template-columns:minmax(0,1fr)}.toast{bottom:74px}
@@ -165,9 +169,16 @@ footer{border-top:1px solid var(--border);margin-top:44px;padding-top:16px;font-
 <dialog id="dHoja" class="hoja"><div class="cab"><span id="hojaT"></span><button class="btn ico" data-cerrar aria-label="Cerrar"></button></div><div id="hojaC"></div></dialog>
 <div id="leyendo" role="group" aria-label="Control de lectura" hidden></div>
 <div id="selec" role="group" aria-label="Leer selección" hidden></div>
+<div class="watermark" aria-hidden="true">by <span>Vxniel</span></div>
 <div id="toast" class="toast" role="status" hidden></div>
 
 <script type="module">
+/* ───────── Versión: si hay una más nueva publicada, la carga sola ───────── */
+const VERSION="2026.12.27-1",conV=u=>u+"?v="+VERSION;
+async function hayNueva(){try{const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});const v=r.ok?(await r.text()).trim():"";return /^[\w.-]{3,20}$/.test(v)&&v!==VERSION?v:""}catch{return ""}}
+hayNueva().then(async v=>{if(!v)return;try{if(sessionStorage.getItem("atlasvet:probada")===v)return;sessionStorage.setItem("atlasvet:probada",v);await fetch(location.pathname,{cache:"reload"})}catch{return}location.reload()});
+let ultRev=Date.now();document.addEventListener("visibilitychange",async()=>{if(document.hidden||Date.now()-ultRev<6e4)return;ultRev=Date.now();if(await hayNueva())toast("Hay una versión nueva. Recarga la página.")});
+
 /* ───────── Utilidades ───────── */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -204,7 +215,7 @@ function verLogin(){
    <input class="campo" name="p" type="password" placeholder="Contraseña" aria-label="Contraseña" autocomplete="current-password">
    <label class="recordar"><input type="checkbox" name="r"> Recordar usuario y contraseña</label>
    <div class="err" role="alert"></div><button class="btn pri">Ingresar</button>
-   <small>Tus notas y avance se guardan solo en este navegador.</small></form>`;
+   <small>Tus notas y avance se guardan solo en este navegador.</small><div class="firma">by <b>Vxniel</b></div></form>`;
   const f=$("form",L),err=m=>$(".err",L).textContent=m;
   if(g){f.u.value=g.u;f.p.value=g.p;f.r.checked=true}
   f.onsubmit=async e=>{e.preventDefault();err("");const b=$(".btn.pri",f),pw=f.p.value,u=f.u.value.trim().toLowerCase(),rec=f.r.checked;
@@ -225,15 +236,15 @@ const href=id=>"#/"+id.split(".").join("/");
 const sisDe=e=>S[e.sis],delSis=id=>D.estructuras.filter(e=>e.sis===id),sisEsp=id=>D.sistemas.filter(s=>s.esp===id).sort((a,b)=>a.orden-b.orden);
 async function cargar(){
   const j=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u+" "+r.status);return r.json()};
-  const [d,m,a]=await Promise.all([j("datos.json"),import("./visor3d.js"),import("./asistente.js")]);D=d;({Visor,Fuse}=m);Voz=a;
+  const [d,m,a]=await Promise.all([j(conV("datos.json")),import(conV("./visor3d.js")),import(conV("./asistente.js"))]);D=d;({Visor,Fuse}=m);Voz=a;
   for(const e of D.estructuras)E[e.id]=e;for(const p of D.patologias)P[p.id]=p;for(const s of D.sistemas)S[s.id]=s;for(const f of D.fuentes)F[f.id]=f;for(const s of D.especies)SP[s.id]=s;
   for(const s of D.sistemas){s.malla={};for(const e of delSis(s.id))for(const k of e.mallas)s.malla[k]=e}
-  TX=j("textos.json");TX.catch(()=>{});
-  asis=Voz.crear({D,E,P,S,SP,esc,ic,href,V,sisEsp,enfocar,cambio,ponVista,restablecer,hoja,toast,lee,pon,quita,textos:async()=>{try{return await TX}catch{TX=j("textos.json");TX.catch(()=>{});return TX}},ctx:()=>ctx,usuario:()=>yo,sinLeer:()=>{sinLeer=Date.now()},leerFicha,mio:()=>mio,nombre:()=>USUARIOS[yo]?.nombre||"",alterna:(k,id)=>{mio[k]=mio[k].includes(id)?mio[k].filter(x=>x!==id):[...mio[k],id];guardar();marcarFicha?.();const L=$(".lado.izq .lista");if(L&&!$("input",L).value)conectarLista(L)},hablar:()=>mio?.hablar!==false,ponHablar:x=>{mio.hablar=x;guardar()},auto:()=>mio?.auto!==false,ponAuto:x=>{mio.auto=x;guardar();if(!x)Voz.callar();pintarUI()},vel:()=>mio?.vel||1,ponVel:x=>{mio.vel=x;guardar()}});
+  TX=j(conV("textos.json"));TX.catch(()=>{});
+  asis=Voz.crear({D,E,P,S,SP,esc,ic,href,V,sisEsp,enfocar,cambio,ponVista,restablecer,hoja,toast,lee,pon,quita,textos:async()=>{try{return await TX}catch{TX=j(conV("textos.json"));TX.catch(()=>{});return TX}},ctx:()=>ctx,usuario:()=>yo,sinLeer:()=>{sinLeer=Date.now()},leerFicha,mio:()=>mio,nombre:()=>USUARIOS[yo]?.nombre||"",alterna:(k,id)=>{mio[k]=mio[k].includes(id)?mio[k].filter(x=>x!==id):[...mio[k],id];guardar();marcarFicha?.();const L=$(".lado.izq .lista");if(L&&!$("input",L).value)conectarLista(L)},hablar:()=>mio?.hablar!==false,ponHablar:x=>{mio.hablar=x;guardar()},auto:()=>mio?.auto!==false,ponAuto:x=>{mio.auto=x;guardar();if(!x)Voz.callar();pintarUI()},vel:()=>mio?.vel||1,ponVel:x=>{mio.vel=x;guardar()}});
 }
 /* ───────── Lectura en voz alta ───────── */
 async function leerFicha(e,todo){if(!Voz?.vozLista())return toast("Este navegador no tiene voz");Voz.decir(" ");const t=await texto(e.id);if(ctx&&!ctx.orbita&&ctx.est&&E[e.id]&&ctx.est!==e)return;if(todo){const z=$(".ficha")||$(".pat article"),d=$('.ficha [data-t="desc"]');if(d&&d.getAttribute("aria-selected")!=="true"){d.click();await new Promise(r=>setTimeout(r,60))}if(z&&Voz.leerDesde(z,null,false,mio?.vel||1))return}const l=t.k.map(x=>x+".").join(" ");Voz.decir(Voz.aTexto(`<p>${esc(e.t)}.</p>${e.nav?`<p>${esc(e.nav)}.</p>`:""}<p>${e.s}</p>${todo?t.h:l}`),mio?.vel||1)}
-const texto=async id=>{try{return (await TX)[id]}catch{TX=fetch("textos.json").then(r=>{if(!r.ok)throw 0;return r.json()});TX.catch(()=>{});return {k:[],h:"<p>No se pudo cargar el texto. Revisa tu conexión y vuelve a abrir la ficha.</p>"}}};
+const texto=async id=>{try{return (await TX)[id]}catch{TX=fetch(conV("textos.json")).then(r=>{if(!r.ok)throw 0;return r.json()});TX.catch(()=>{});return {k:[],h:"<p>No se pudo cargar el texto. Revisa tu conexión y vuelve a abrir la ficha.</p>"}}};
 
 /* ───────── Estado del visor ───────── */
 const V={capas:{},prof:0,dim:.3,separar:0,aislar:false,pielOpaca:false,vista:null,tab:"desc"};
