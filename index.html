@@ -28,7 +28,7 @@ svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;strok
 .recordar{display:flex;align-items:center;gap:9px;min-height:40px;font-size:14px;color:var(--muted);text-align:left;cursor:pointer}.recordar input{width:18px;height:18px}
 .campo{width:100%;padding:11px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg);font-size:16px;margin-bottom:12px}
 .campo::placeholder{color:var(--muted)}
-.err{color:var(--red);font-size:13px;min-height:20px;margin-bottom:6px}
+.err{color:var(--red);font-size:13px;line-height:1.4;min-height:20px;margin-bottom:6px}
 .login .btn{width:100%}
 .login small{display:block;color:var(--muted);font-size:12px;margin-top:16px}
 /* barra */
@@ -185,7 +185,7 @@ footer{border-top:1px solid var(--border);margin-top:44px;padding-top:16px;font-
 
 <script type="module">
 /* ───────── Versión: si hay una más nueva publicada, la carga sola ───────── */
-const VERSION="2026.12.27-8",conV=u=>u+"?v="+VERSION;
+const VERSION="2026.12.27-9",conV=u=>u+"?v="+VERSION;
 async function hayNueva(){try{const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});const v=r.ok?(await r.text()).trim():"";return /^[\w.-]{3,20}$/.test(v)&&v!==VERSION?v:""}catch{return ""}}
 hayNueva().then(async v=>{if(!v)return;try{if(sessionStorage.getItem("atlasvet:probada")===v)return;sessionStorage.setItem("atlasvet:probada",v);await fetch(location.pathname,{cache:"reload"})}catch{return}location.reload()});
 let ultRev=Date.now();document.addEventListener("visibilitychange",async()=>{if(document.hidden||Date.now()-ultRev<6e4)return;ultRev=Date.now();if(await hayNueva())toast("Hay una versión nueva. Recarga la página.")});
@@ -213,6 +213,33 @@ async function clave(pw,sal,it=250000){
   return hex(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode(sal),iterations:it},k,256));
 }
 const norm=u=>u.trim().toLowerCase();
+/* ───────── Sesión única y registro de ingresos (planilla de Google) ───────── */
+// Dirección de la aplicación web de Apps Script. Vacía: la app funciona sin registro ni sesión única.
+const SERVIDOR="";
+let miTok=null,pend=null,guardia=null,ultVer=0;
+const srv=async d=>{const r=await fetch(SERVIDOR,{method:"POST",body:JSON.stringify(d),signal:AbortSignal.timeout?.(20000)});if(!r.ok)throw Error("servidor "+r.status);return r.json()};
+async function equipo(){
+  const a=navigator.userAgent;let mod="";try{mod=(await navigator.userAgentData?.getHighEntropyValues?.(["model"]))?.model||""}catch{}
+  const ipad=/Macintosh/.test(a)&&navigator.maxTouchPoints>1,movil=/Android.*Mobile|iPhone|iPod/.test(a),tipo=movil?"Celular":/Android|iPad/.test(a)||ipad?"Tablet":"PC";
+  const so=/Android/.test(a)?"Android":/iPhone|iPad|iPod/.test(a)||ipad?"iOS":/Windows/.test(a)?"Windows":/Mac OS/.test(a)?"Mac":/CrOS/.test(a)?"ChromeOS":/Linux/.test(a)?"Linux":"Otro";
+  const nav=/Edg/.test(a)?"Edge":/OPR/.test(a)?"Opera":/SamsungBrowser/.test(a)?"Samsung Internet":/Firefox|FxiOS/.test(a)?"Firefox":/Chrome|CriOS/.test(a)?"Chrome":/Safari/.test(a)?"Safari":"Otro";
+  let id=lee("equipo","");if(!/^[0-9A-F]{6}$/.test(id)){id=hex(crypto.getRandomValues(new Uint8Array(3))).toUpperCase();pon("equipo",id)}
+  return {id,disp:`${tipo} ${so}${mod?" "+mod:""}`,nav}}
+const leeTok=()=>{const v=lee("token",null);if(v)return v;try{return sessionStorage.getItem(K+"token")}catch{return null}};
+const guardaTok=(v,fija)=>{miTok=v;quita("token");try{sessionStorage.removeItem(K+"token");if(v&&!fija)sessionStorage.setItem(K+"token",v)}catch{}if(v&&fija)pon("token",v)};
+async function vigilar(accion="ver"){
+  if(!SERVIDOR||!yo||(accion==="ver"&&(document.hidden||Date.now()-ultVer<4000)))return;ultVer=Date.now();const u=yo;
+  try{
+    // Si no hubo conexión al entrar, registra el ingreso apenas se pueda.
+    if(!miTok&&pend){const p=pend,r=await srv({a:"entrar",u,p:p.p,...await equipo()});if(yo!==u)return;if(r.ok){guardaTok(r.t,p.fija);pend=null}return}
+    // Otra pestaña del mismo navegador renovó la sesión: se usa esa.
+    const g=leeTok();if(g&&g!==miTok&&lee("sesion",null)===u)miTok=g;
+    const t=miTok,r=await srv({a:accion,u,t});if(yo!==u||t!==miTok||r.activa!==false)return;
+    const otra=leeTok();if(otra&&otra!==t&&lee("sesion",null)===u){miTok=otra;return}
+    expulsar(r.por)
+  }catch(e){console.warn("Sin conexión con el registro",e)}}
+function expulsar(por){const ajena=leeTok()!==miTok;miTok=null;cerrarLocal(!ajena);verLogin(por?`Tu sesión se cerró porque se inició en otro dispositivo: ${por.disp}, ${por.hora}.`:"Tu sesión se cerró. Ingresa otra vez.")}
+setInterval(()=>vigilar(),30000);addEventListener("visibilitychange",()=>vigilar());addEventListener("online",()=>vigilar());
 // La sección Créditos solo la ve este usuario; los demás tienen las fuentes en CREDITOS.md.
 const verCred=()=>yo==="vxniel";
 let marcarFicha=null,yo=null,mio=null,asis=null,sec=null,Voz=null,sinLeer=0;
@@ -220,22 +247,26 @@ const VACIO=()=>({fav:[],hechas:[],notas:{},recientes:[]});
 const guardar=()=>{if(yo&&!pon("datos:"+yo,mio))toast("Este navegador no permite guardar datos")};
 function entrar(u,fija=true){yo=u;mio={...VACIO(),...lee("datos:"+u,{})};if(fija)pon("sesion",u);else{quita("sesion");try{sessionStorage.setItem(K+"sesion",u)}catch{}}$("#login").hidden=true;$("#login").innerHTML="";$("#app").hidden=false;$("#nCred").hidden=!verCred();
   $("#bCuenta").innerHTML=ic("user")+`<span class="solo-e">${esc(USUARIOS[u].nombre)}</span>`;ruta()}
-function salir(){asis?.cerrar();quita("sesion");try{sessionStorage.removeItem(K+"sesion")}catch{}yo=mio=null;$$("dialog[open]").forEach(d=>d.close());$("#vista").innerHTML="";$("#app").hidden=true;verLogin()}
-function verLogin(){
+function cerrarLocal(borra=true){asis?.cerrar();if(borra){quita("sesion");guardaTok(null);try{sessionStorage.removeItem(K+"sesion")}catch{}}pend=null;yo=mio=null;$$("dialog[open]").forEach(d=>d.close());$("#vista").innerHTML="";$("#app").hidden=true}
+function salir(){if(SERVIDOR&&miTok)srv({a:"salir",u:yo,t:miTok}).catch(()=>{});cerrarLocal();verLogin()}
+function verLogin(aviso){
   const L=$("#login"),g=lee("recordado",null);L.hidden=false;
   L.innerHTML=`<form novalidate><h1>Ingeniería en Sistemas<span>Medicina Veterinaria</span></h1><div class="sub">Ingresa tu usuario y contraseña</div>
    <input class="campo" name="u" placeholder="Usuario" aria-label="Usuario" autocomplete="username" autocapitalize="none" spellcheck="false">
    <input class="campo" name="p" type="password" placeholder="Contraseña" aria-label="Contraseña" autocomplete="current-password">
    <label class="recordar"><input type="checkbox" name="r"> Recordar usuario y contraseña</label>
    <div class="err" role="alert"></div><button class="btn pri">Ingresar</button>
-   <small>Tus notas y avance se guardan solo en este navegador.</small><div class="firma">by <b>Vxniel</b></div></form>`;
+   <small>Tus notas y avance se guardan solo en este navegador.${SERVIDOR?" Se registra la fecha, la hora y el dispositivo de cada ingreso, y solo puedes tener una sesión abierta.":""}</small><div class="firma">by <b>Vxniel</b></div></form>`;
   const f=$("form",L),err=m=>$(".err",L).textContent=m;
-  if(g){f.u.value=g.u;f.p.value=g.p;f.r.checked=true}
+  if(g){f.u.value=g.u;f.p.value=g.p;f.r.checked=true}if(aviso)err(aviso);
   f.onsubmit=async e=>{e.preventDefault();err("");const b=$(".btn.pri",f),pw=f.p.value,u=f.u.value.trim().toLowerCase(),rec=f.r.checked;
     if(!globalThis.crypto?.subtle)return err("Abre la app por https para usar el login.");
     if(!u){f.u.focus();return err("Escribe tu usuario.")}if(!pw){f.p.focus();return err("Escribe tu contraseña.")}
     b.disabled=true;const x=Object.hasOwn(USUARIOS,u)?USUARIOS[u]:null,ok=await clave(pw,x?.sal||"-")===x?.hash;b.disabled=false;
     if(!ok){f.p.value="";f.p.focus();return err("Usuario o contraseña incorrectos.")}
+    if(SERVIDOR){b.disabled=true;b.textContent="Conectando…";pend=null;let r=null;try{r=await srv({a:"entrar",u,p:pw,...await equipo()})}catch(x){console.warn(x)}
+      b.disabled=false;b.textContent="Ingresar";if(r?.e==="clave")return err("Usuario o contraseña incorrectos.");
+      if(r?.ok)guardaTok(r.t,rec);else{guardaTok(null);pend={p:pw,fija:rec}}}
     if(rec)pon("recordado",{u:x.nombre,p:pw});else quita("recordado");entrar(u,rec)};
 }
 function verCuenta(){
@@ -448,7 +479,7 @@ addEventListener("keydown",e=>{
 /* ───────── Arranque ───────── */
 $("#bBuscar").innerHTML=ic("buscar")+'<span class="solo-e">Buscar</span>';$("#bBuscar").onclick=abrirBuscar;$("#bCuenta").onclick=verCuenta;$("#bAsis").innerHTML=ic("chat")+'<span class="solo-e">Asistente</span>';$("#bAsis").onclick=()=>asis?.mostrar();$("[data-cerrar]").innerHTML=ic("x");
 addEventListener("hashchange",ruta);
-let ses=lee("sesion",null),fija=!!ses;try{ses=ses||sessionStorage.getItem(K+"sesion")}catch{}if(ses&&Object.hasOwn(USUARIOS,ses))entrar(ses,fija);else verLogin();
+let ses=lee("sesion",null),fija=!!ses;try{ses=ses||sessionStorage.getItem(K+"sesion")}catch{}miTok=leeTok();if(ses&&Object.hasOwn(USUARIOS,ses)&&(!SERVIDOR||miTok)){entrar(ses,fija);vigilar("visita")}else verLogin();
 cargar().then(ruta).catch(e=>{console.error(e);$("#vista").innerHTML=`<main class="wrap"><h1>No se pudieron cargar los datos</h1><p>${location.protocol==="file:"?"Esta app no funciona abriendo el archivo directo. Súbela a GitHub Pages.":"Revisa que datos.json, visor3d.js y asistente.js estén junto a index.html en el repositorio, y recarga la página."}</p></main>`});
 </script>
 </body>
