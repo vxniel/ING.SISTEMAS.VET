@@ -103,7 +103,7 @@ export function crear(A){
   const abrir=id=>{const e=E[id],p=P[id];if(!e&&!p)return false;A.sinLeer();location.hash=e?href(id):"#/patologia/"+id;return true};
   const espera=ms=>new Promise(r=>setTimeout(r,ms));
   async function visor(accion,valor=""){
-    if(!A.ctx()||A.ctx().orbita){location.hash=href((especieDe(valor)[0]||"dog")+".skeletal");await espera(150)}
+    if(!A.ctx()||A.ctx().orbita){location.hash=href((especieDe(valor)[0]||A.mio().esp||"dog")+".skeletal");await espera(150)}
     const c=A.ctx();if(!c)return "No hay un modelo abierto.";const ss=A.sisEsp(c.sis.esp),cual=()=>{const v=norm(valor);return ss.find(s=>v.includes(norm(SISN[s.mat]).slice(0,-1))||v.includes(s.mat)||v.includes(s.slug))};
     const pon=(s,x)=>{V.capas[s.id]={visible:x,opacity:1}};
     switch(accion){
@@ -205,7 +205,7 @@ export function crear(A){
     if(/^(separa|explota|desarma)/.test(n))return orden("separar",/\d/.test(n)?n:"");if(/^(junta|arma)\b/.test(n))return orden("juntar");
     if(cap&&toks(n.replace(cap,"").replace(/\b(quita|saca|oculta|esconde|retira|muestra|muestrame|pon|solo|capa|ver|abre)\b/g,"")).every(w=>Object.values(ESP).flat().map(raiz).includes(w))){
       if(/\b(quita|saca|oculta|esconde|retira)\b/.test(n))return orden("ocultar_capa",capN);
-      if(/\b(muestra|muestrame|pon|solo|ver|abre)\b/.test(n)){if(esp&&esp!==c?.sis.esp||!c||c.orbita){const s=A.sisEsp(esp||"dog").find(s=>norm(SISN[s.mat]).startsWith(raiz(capN)));A.enfocar(s);location.hash=href(s.id);return {h:`<p>Abrí ${esc(s.nombre.toLowerCase())} (${esc(SP[s.esp].nombre.toLowerCase())}).</p>`}}return orden(/\bsolo\b/.test(n)?"solo_capa":"mostrar_capa",capN)}}
+      if(/\b(muestra|muestrame|pon|solo|ver|abre)\b/.test(n)){if(esp&&esp!==c?.sis.esp||!c||c.orbita){const s=A.sisEsp(esp||A.mio().esp||"dog").find(s=>norm(SISN[s.mat]).startsWith(raiz(capN)));A.enfocar(s);location.hash=href(s.id);return {h:`<p>Abrí ${esc(s.nombre.toLowerCase())} (${esc(SP[s.esp].nombre.toLowerCase())}).</p>`}}return orden(/\bsolo\b/.test(n)?"solo_capa":"mostrar_capa",capN)}}
     const est=entidad(q,{esp,solo:/\bpatologias? de\b|enfermedades de/.test(n)?"est":undefined}),ref=/\b(est[aeo]|esta pieza|aqui)\b/.test(n)||toks(q).every(w=>["sirve","sirven","funciona","utilidad","funcion","accion","origen","insercion","inervacion","patologia","enfermedad","tratamiento","sintoma","clinica","relevancia","especie","comparar","compara","diferencia","pieza","resumen"].includes(w));
     let o=est&&(est.exacta||!ref)?est:null;if(!o&&aqui&&ref)o={o:aqui,pat:false,exacta:true};
     if(o&&!o.pat&&/\b(compar|diferencia|distint)/.test(n)){let l=iguales(o.o);if(esps.length>1)l=l.filter(e=>esps.includes(e.id.split(".")[0]));if(l.length>1)return {h:`<h4>${esc(o.o.t)} por especie</h4>${l.map(e=>`<p><b>${esc(SP[S[e.sis].esp].nombre)}:</b> ${e.s}</p>`).join("")}<div class="fila">${l.map(e=>enl(e.id)).join("")}</div>`}}

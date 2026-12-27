@@ -115,6 +115,7 @@ dialog .cuerpo{padding:16px}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;font-weight:700;z-index:200}
 footer{border-top:1px solid var(--border);margin-top:44px;padding-top:16px;font-size:12px;color:var(--muted)}
 .solo{height:calc(100dvh - var(--top))}.solo .info{font-size:13px}.solo .info b{font-size:20px}
+.elige{margin:0 0 16px}.elige span{display:block;font-weight:700;margin-bottom:9px}.elige div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:440px}.elige .btn{padding:8px 4px;min-height:44px}
 /* marca de agua */
 .watermark{position:fixed;bottom:14px;right:18px;z-index:20;font-size:11px;font-weight:700;color:rgba(88,166,255,.3);letter-spacing:.08em;text-transform:uppercase;pointer-events:none;user-select:none}.watermark span{color:rgba(88,166,255,.5)}
 .firma{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}.firma b{color:var(--orange)}
@@ -174,7 +175,7 @@ footer{border-top:1px solid var(--border);margin-top:44px;padding-top:16px;font-
 
 <script type="module">
 /* ───────── Versión: si hay una más nueva publicada, la carga sola ───────── */
-const VERSION="2026.12.27-1",conV=u=>u+"?v="+VERSION;
+const VERSION="2026.12.27-2",conV=u=>u+"?v="+VERSION;
 async function hayNueva(){try{const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});const v=r.ok?(await r.text()).trim():"";return /^[\w.-]{3,20}$/.test(v)&&v!==VERSION?v:""}catch{return ""}}
 hayNueva().then(async v=>{if(!v)return;try{if(sessionStorage.getItem("atlasvet:probada")===v)return;sessionStorage.setItem("atlasvet:probada",v);await fetch(location.pathname,{cache:"reload"})}catch{return}location.reload()});
 let ultRev=Date.now();document.addEventListener("visibilitychange",async()=>{if(document.hidden||Date.now()-ultRev<6e4)return;ultRev=Date.now();if(await hayNueva())toast("Hay una versión nueva. Recarga la página.")});
@@ -335,11 +336,14 @@ function pintarUI(){
 /* ───────── Pantallas ───────── */
 const avance=id=>{const t=D.estructuras.filter(e=>e.id.startsWith(id+".")),h=t.filter(e=>mio.hechas.includes(e.id)).length;return{t:t.length,h}};
 function inicio(){
-  const s=S["cat.skeletal"];ctx={sis:s,est:null,orbita:true};
-  $("#vista").innerHTML=`<main class="wrap"><section class="hero"><div><h1>Explora la anatomía animal pieza por pieza</h1><p>Modelos 3D de perro, gato, vaca y caballo. Toca un hueso, músculo u órgano para ver su nombre en latín, su descripción y las patologías que lo afectan.</p><div class="fila"><a class="btn pri" href="#/${mio.recientes[0]?mio.recientes[0].split(".").join("/"):"dog/skeletal"}">${mio.recientes[0]&&E[mio.recientes[0]]?"Seguir con "+esc(E[mio.recientes[0]].t):"Empezar con el perro"}</a><button class="btn" data-b>${ic("buscar")}Buscar entre ${D.estructuras.length} estructuras</button></div></div>
-   <div class="lamina" id="lienzo"><div class="aviso" id="aviso"></div><div class="pie-lam"><i lang="la">Felis catus</i>, esqueleto. Toca un hueso para abrir su ficha.</div></div></section>
+  const ini=()=>SP[mio.esp]?mio.esp:"dog",rec=E[mio.recientes[0]];ctx={sis:S[ini()+".skeletal"],est:null,orbita:true};
+  $("#vista").innerHTML=`<main class="wrap"><section class="hero"><div><h1>Explora la anatomía animal pieza por pieza</h1><p>Modelos 3D de perro, gato, vaca y caballo. Toca un hueso, músculo u órgano para ver su nombre en latín, su descripción y las patologías que lo afectan.</p><div class="elige" role="radiogroup" aria-labelledby="eT"><span id="eT">¿Con quién quieres empezar?</span><div>${D.especies.map(e=>`<button class="btn" role="radio" data-esp="${e.id}">${esc(e.nombre)}</button>`).join("")}</div></div><div class="fila"><a class="btn pri" data-ini></a>${rec?`<a class="btn" href="${href(rec.id)}">Seguir con ${esc(rec.t)}</a>`:""}<button class="btn" data-b>${ic("buscar")}Buscar</button></div></div>
+   <div class="lamina" id="lienzo"><div class="aviso" id="aviso"></div><div class="pie-lam"></div></div></section>
    <h2 class="sec">Especies</h2><div class="grid">${D.especies.map(e=>{const a=avance(e.id);return `<div class="card"><h3><a href="#/${e.id}">${esc(e.nombre)}</a></h3><i lang="la">${esc(e.latin)}</i><p>${a.t} estructuras · ${D.patologias.filter(p=>p.esp.includes(e.id)).length} patologías</p><div class="sis4">${sisEsp(e.id).reverse().map(s=>`<a href="${href(s.id)}"><span class="pt" style="background:${s.color}"></span>${NC[s.mat]}</a>`).join("")}</div><div class="barra"><span style="width:${a.h/a.t*100}%"></span></div><p>${a.h} de ${a.t} estudiadas</p></div>`}).join("")}</div>${pieLegal}</main>`;
-  $("[data-b]").onclick=abrirBuscar;if(montar())mostrar()}
+  $("[data-b]").onclick=abrirBuscar;
+  const pinta=()=>{const e=SP[ini()];$$("[data-esp]").forEach(b=>{const x=b.dataset.esp===e.id;b.classList.toggle("on",x);b.setAttribute("aria-checked",x)});$("[data-ini]").textContent="Empezar con "+(e.id==="cow"?"la ":"el ")+e.nombre.toLowerCase();$("[data-ini]").href="#/"+e.id+"/skeletal";$(".pie-lam").innerHTML=`<i lang="la">${esc(e.latin)}</i>, esqueleto. Toca un hueso para abrir su ficha.`};
+  $$("[data-esp]").forEach(b=>b.onclick=()=>{mio.esp=b.dataset.esp;guardar();ctx={sis:S[mio.esp+".skeletal"],est:null,orbita:true};pinta();mostrar()});
+  pinta();if(montar())mostrar()}
 function especie(id){ctx=null;const e=SP[id];
   $("#vista").innerHTML=`<main class="wrap"><h1 style="font-size:32px;font-weight:800">${esc(e.nombre)}</h1><i lang="la">${esc(e.latin)}</i><p class="nota-inf">De lo superficial a lo profundo. En cada sistema puedes mostrar los demás como capas.</p><div class="grid">${sisEsp(id).map(s=>{const a=avance(s.id);return `<a class="card" href="${href(s.id)}"><h3><span class="pt" style="display:inline-block;margin-right:8px;background:${s.color}"></span>${esc(s.nombre)}</h3><p>${a.t} estructuras, ${a.h} estudiadas</p><div class="barra"><span style="width:${a.h/a.t*100}%"></span></div></a>`}).join("")}</div><h2 class="sec">Patologías</h2><div class="grid">${D.patologias.filter(p=>p.esp.includes(id)).map(tarjP).join("")}</div>${pieLegal}</main>`}
 function atlas(sis,est,q){
