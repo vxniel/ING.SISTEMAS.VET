@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0e1a">
+<title>Atlas Veterinario 3D</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23151a2c'/%3E%3Cg fill='%23ff8c1a'%3E%3Cellipse cx='16' cy='21' rx='6' ry='5'/%3E%3Ccircle cx='7.5' cy='15' r='2.7'/%3E%3Ccircle cx='12.6' cy='9.5' r='2.9'/%3E%3Ccircle cx='19.4' cy='9.5' r='2.9'/%3E%3Ccircle cx='24.5' cy='15' r='2.7'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b0e1a;--card:#151a2c;--card2:#1b2138;--border:#232a42;--orange:#ff8c1a;--purple:#a78bfa;--green:#22c55e;--red:#f87171;--text:#f5f6fa;--muted:#8f99b7;--ink:#1a1200;--top:56px;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--purple)}
+:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+h1,h2,h3{line-height:1.2;margin:0;text-wrap:balance}i[lang=la],.la{font-style:italic;color:var(--muted)}
+svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font-weight:700;font-size:13px;text-decoration:none}
+.btn:hover{border-color:var(--purple)}.btn:disabled{opacity:.4;cursor:default}
+.btn.on{background:var(--purple);border-color:var(--purple);color:var(--ink)}
+.btn.pri{background:var(--orange);border-color:var(--orange);color:var(--ink);font-weight:800}
+.btn.ico{width:42px;padding:0}
+/* login */
+.login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px;overflow:auto}
+.login form{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:34px 28px;width:340px;max-width:100%;text-align:center;margin:auto}
+.login h1{font-size:22px;font-weight:800;color:var(--orange)}
+.login .sub{font-size:13px;color:var(--muted);margin:6px 0 20px}
+.usuarios{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.usuarios button{flex:1 1 40%;min-height:42px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--muted);font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.usuarios button.on{background:var(--purple);border-color:var(--purple);color:var(--ink)}
+.campo{width:100%;padding:11px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg);font-size:16px;margin-bottom:12px}
+.campo::placeholder{color:var(--muted)}
+.err{color:var(--red);font-size:13px;min-height:20px;margin-bottom:6px}
+.login .btn{width:100%}.enl{background:none;border:0;color:var(--purple);font-size:13px;font-weight:600;padding:12px 6px 0}
+.login small{display:block;color:var(--muted);font-size:12px;margin-top:16px}
+/* barra */
+header.top{position:sticky;top:0;z-index:30;height:var(--top);display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--bg);border-bottom:1px solid var(--border)}
+.marca{font-weight:800;color:var(--orange);text-decoration:none;white-space:nowrap;font-size:16px}
+.top nav{display:flex;gap:2px;margin-left:10px;margin-right:auto}
+.top nav a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:700;padding:9px 10px;border-radius:8px}
+.top nav a:hover,.top nav a.on{color:var(--text);background:var(--card)}
+.wrap{max-width:1120px;margin:0 auto;padding:26px 16px 60px}
+.hero{display:grid;gap:22px;align-items:center}
+.hero h1{font-size:clamp(28px,5vw,46px);font-weight:800;letter-spacing:-.02em}
+.hero p{color:var(--muted);max-width:54ch;margin:14px 0 20px}
+.fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lamina{position:relative;height:300px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#1d2440,#10142380 75%)}
+.pie-lam{position:absolute;left:14px;bottom:10px;font-size:12px;color:var(--muted);pointer-events:none}
+h2.sec{font-size:18px;font-weight:800;margin:36px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
+a.card{display:block;text-decoration:none;color:inherit}a.card:hover{border-color:var(--purple)}
+.card h3{font-size:17px;font-weight:800}.card h3 a{color:inherit;text-decoration:none}.card p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.sis4{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
+.sis4 a{display:flex;align-items:center;gap:8px;min-height:42px;padding:6px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--border);text-decoration:none;color:var(--text);font-size:13px;font-weight:700}
+.sis4 a:hover{border-color:var(--purple)}
+.pt{width:10px;height:10px;border-radius:3px;flex:none;border:1px solid #ffffff30}
+.barra{height:6px;border-radius:3px;background:var(--bg);margin-top:12px;overflow:hidden}.barra span{display:block;height:100%;background:var(--green)}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:6px;border:1px solid var(--border);color:var(--muted)}
+.chip.o{color:var(--orange);border-color:#ff8c1a55}.chip.g{color:var(--green);border-color:#22c55e55}
+/* visor */
+.atlas{display:grid;grid-template-columns:280px minmax(0,1fr) 400px;height:calc(100dvh - var(--top))}
+.lado{overflow-y:auto;background:var(--card);min-width:0}.lado.izq{border-right:1px solid var(--border)}.lado.der{border-left:1px solid var(--border)}
+.escena{display:flex;flex-direction:column;min-width:0;min-height:0}
+.lienzo{position:relative;flex:1;min-height:0;overflow:hidden;background:radial-gradient(circle at 50% 45%,#1d2440,var(--bg) 78%)}
+.visor-lienzo{position:absolute;inset:0;overflow:hidden}.visor-lienzo canvas{display:block}
+.visor-rotulo{position:absolute;left:0;top:0;pointer-events:none}
+.visor-rotulo svg{position:absolute;left:0;bottom:0;overflow:visible}
+.visor-rotulo div{position:absolute;left:60px;bottom:22px;white-space:nowrap;background:#0b0e1ae0;border-radius:6px;padding:3px 8px;font-size:14px;line-height:1.25}
+.visor-rotulo i{display:block;font-size:12px}
+.visor-rotulo.izq svg{transform:scaleX(-1);transform-origin:0 50%}.visor-rotulo.izq div{left:auto;right:60px}
+.info{position:absolute;left:14px;top:12px;pointer-events:none;font-size:12px;color:var(--muted);max-width:60%}.info b{display:block;color:var(--text);font-size:14px}
+.info .btn{pointer-events:auto;margin-top:8px}
+.rosa{position:absolute;right:12px;top:12px;width:146px;height:146px;border-radius:50%;border:1px solid var(--border);background:#0b0e1a99}
+.rosa button{position:absolute;width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--card);font-size:12px;font-weight:700;transform:translate(-50%,-50%);padding:0}
+.rosa button:hover{border-color:var(--purple)}.rosa button.on{background:var(--orange);color:var(--ink);border-color:var(--orange)}
+.aviso{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:20px;color:var(--muted);pointer-events:none;font-size:14px}.aviso .btn{pointer-events:auto}
+.credito{position:absolute;left:14px;right:14px;bottom:6px;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-top:1px solid var(--border);background:var(--card)}
+.ctrl label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-weight:600}
+.ctrl input[type=range]{width:68px}.ctrl output{width:34px;color:var(--text);font-variant-numeric:tabular-nums}
+input[type=range],input[type=checkbox]{accent-color:var(--orange)}
+select.btn{appearance:auto}
+.solo-m{display:none}
+.bloque{padding:14px;border-bottom:1px solid var(--border)}.bloque h2,.tit{font-size:13px;font-weight:800;color:var(--orange)}
+.bloque p{margin:4px 0 10px;font-size:12px;color:var(--muted)}
+.prof{width:100%}.pasos{display:flex;justify-content:space-between}.pasos button{background:none;border:0;padding:6px 2px;font-size:12px;color:var(--muted);font-weight:600}.pasos button.on{color:var(--orange)}
+.capa{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--border);font-size:14px}.capa div{flex:1;min-width:0}.capa a{font-size:12px}.capa small{color:var(--orange);font-weight:700}
+.capa .btn{width:40px;padding:0;color:var(--muted)}.capa .btn[aria-pressed=true]{color:var(--orange)}
+.lista{padding:10px}.lista .campo{margin:0 0 4px;font-size:16px}
+.lista h3{font-size:12px;color:var(--muted);font-weight:700;padding:12px 6px 4px}
+.lista a{display:grid;grid-template-columns:10px 1fr auto;gap:0 10px;align-items:center;padding:7px 8px;border-radius:8px;text-decoration:none;color:var(--text);font-size:14px;line-height:1.3}
+.lista a i{grid-column:2;font-size:12px}.lista a:hover,.lista a.hov{background:var(--card2)}.lista a.on{background:#a78bfa2e;font-weight:700}
+.lista a svg{color:var(--green);width:15px;height:15px}
+.ficha{padding:18px}.ficha h1{font-size:25px;font-weight:800;margin-top:6px}.ficha>.la{font-size:16px;margin:2px 0 0}
+.migas{font-size:12px;color:var(--muted)}.migas a{color:var(--muted)}
+.ficha .fila{margin:12px 0}
+.nota-inf{font-size:12px;color:var(--muted);margin:8px 0}
+.esen{border:1px solid var(--border);background:var(--bg);border-radius:12px;padding:14px 16px;margin:16px 0}.esen ol{margin:8px 0 0;padding-left:20px}.esen li{margin:6px 0}.esen li::marker{color:var(--muted)}.esen strong{color:var(--orange);font-weight:700}
+.tabs{display:flex;gap:16px;border-bottom:1px solid var(--border);overflow-x:auto;margin-top:18px}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 0;color:var(--muted);font-size:13px;font-weight:700;white-space:nowrap}.tabs button[aria-selected=true]{color:var(--text);border-color:var(--orange)}
+.texto{overflow-wrap:break-word}.texto h2{font-size:18px;margin:24px 0 8px}.texto h3{font-size:15px;margin:18px 0 6px}.texto p,.texto ul,.texto ol{margin:0 0 12px}.texto ul,.texto ol{padding-left:20px}.texto li{margin:5px 0}.texto details{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:18px 0}.texto summary{cursor:pointer;font-weight:700}
+.texto table{display:block;overflow-x:auto;border-collapse:collapse}.texto td,.texto th{border:1px solid var(--border);padding:6px 10px;text-align:left}
+.items{display:grid;gap:8px;margin-top:14px}.items .card{padding:12px 14px;border-radius:10px;background:var(--bg)}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:14px}
+.fotos figure{margin:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--bg)}.fotos img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--card2);font-size:12px;color:var(--muted)}
+.fotos figcaption{padding:9px 10px;font-size:12px;line-height:1.4}.fotos small{display:block;color:var(--muted);margin-top:4px}
+.refs{font-size:12px;color:var(--muted);padding-left:18px;overflow-wrap:anywhere}.refs li{margin:5px 0}
+textarea.campo{min-height:140px;resize:vertical;margin-top:14px}
+.pat{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:36px}.pat h1{font-size:clamp(26px,4vw,38px);font-weight:800}.pat article{max-width:70ch}
+dialog{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:0;width:min(600px,calc(100vw - 24px));max-height:80dvh}
+dialog::backdrop{background:#05070dcc}#dBuscar{margin-top:9vh}#dBuscar .campo{margin:0;border:0;border-bottom:1px solid var(--border);border-radius:0;padding:15px 16px;background:var(--card)}
+#dBuscar[open]{display:flex;flex-direction:column}#res{overflow-y:auto;padding:8px}#res a{display:block;padding:9px 12px;border-radius:8px;text-decoration:none;color:var(--text)}#res a.on,#res a:hover{background:var(--card2)}#res small{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#res h3{font-size:12px;color:var(--orange);padding:10px 12px 4px}
+.cab{display:flex;justify-content:space-between;align-items:center;padding:10px 10px 10px 16px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--card);z-index:2;font-weight:800}
+dialog .cuerpo{padding:16px}
+.atajos{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:14px;margin:0}.atajos dt{font-weight:700;color:var(--orange)}.atajos dd{margin:0;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;font-weight:700;z-index:200}
+footer{border-top:1px solid var(--border);margin-top:44px;padding-top:16px;font-size:12px;color:var(--muted)}
+.solo{height:calc(100dvh - var(--top))}.solo .info{font-size:13px}.solo .info b{font-size:20px}
+@media(min-width:900px){.hero{grid-template-columns:1fr 1fr}.lamina{height:380px}}
+@media(max-width:1180px) and (min-width:900px){.atlas{grid-template-columns:240px minmax(0,1fr) 330px}}
+@media(max-width:899px){
+ .top nav{position:fixed;left:0;right:0;bottom:0;margin:0;background:var(--card);border-top:1px solid var(--border);padding:4px 4px calc(4px + env(safe-area-inset-bottom));justify-content:space-around;z-index:40}
+ .top nav a{flex:1;text-align:center;font-size:12px;padding:11px 2px}.top .marca{margin-right:auto}
+ body{padding-bottom:calc(54px + env(safe-area-inset-bottom))}
+ .atlas{display:block;height:auto}.lado.izq{display:none}.lado.der{border:0;background:none}
+ .escena{height:58dvh;min-height:380px}.solo .escena,.solo{height:calc(100dvh - var(--top) - 54px)}
+ .solo-m{display:inline-flex}.solo-e,.rosa,.atajos-b{display:none!important}
+ .ctrl{gap:6px;padding:6px 8px;flex-wrap:nowrap;overflow-x:auto}.ctrl .btn{min-height:44px;padding:0 11px;flex:none}.ctrl .btn.ico{width:44px;padding:0}.ctrl label{flex:none}
+ .pat{grid-template-columns:minmax(0,1fr)}.toast{bottom:74px}
+ dialog.hoja{margin:auto 0 0;width:100%;max-width:100%;border-radius:16px 16px 0 0}
+}
+@media(prefers-reduced-motion:no-preference){.btn,.card{transition:border-color .15s}}
+</style>
+</head>
+<body>
+<div id="login" class="login" hidden></div>
+<div id="app" hidden>
+  <header class="top">
+    <a class="marca" href="#/">Atlas Vet 3D</a>
+    <nav id="nav" aria-label="Secciones"><a href="#/">Inicio</a><a href="#/patologias">Patologías</a><a href="#/mio">Mi estudio</a><a href="#/creditos">Créditos</a></nav>
+    <button class="btn" id="bBuscar" aria-label="Buscar"></button>
+    <button class="btn" id="bCuenta" aria-label="Mi cuenta"></button>
+  </header>
+  <div id="vista"></div>
+</div>
+<dialog id="dBuscar" aria-label="Buscar"><input class="campo" id="q" type="search" placeholder="Hueso, órgano, patología o nombre en latín" autocomplete="off" aria-label="Buscar"><div id="res"></div></dialog>
+<dialog id="dHoja" class="hoja"><div class="cab"><span id="hojaT"></span><button class="btn ico" data-cerrar aria-label="Cerrar"></button></div><div id="hojaC"></div></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script type="module">
+/* ───────── Utilidades ───────── */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const IC={buscar:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',ojo:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',noojo:'<path d="M3 3l18 18M10 5.200A10 10 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3 3.700M6 7a18 18 0 0 0-4 5s4 7 10 7a10 10 0 0 0 4-1"/>',capas:'<path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/>',lista:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',aislar:'<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="3"/>',reset:'<path d="M4 4v6h6"/><path d="M4.500 10a8 8 0 1 1-.5 5"/>',ayuda:'<circle cx="12" cy="12" r="9"/><path d="M9.500 9a2.500 2.500 0 1 1 3.500 2.300c-.8.400-1 .9-1 1.700M12 17h.01"/>',estrella:'<path d="m12 3 2.800 5.700 6.200.9-4.500 4.400 1 6.200L12 17.300 6.500 20.200l1-6.200L3 9.600l6.200-.9z"/>',ok:'<path d="m5 13 4 4L19 7"/>',cubo:'<path d="m12 3 8 4.500v9L12 21l-8-4.500v-9zM12 12l8-4.500M12 12v9M12 12 4 7.500"/>',link:'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',volver:'<path d="M19 12H5M11 6l-6 6 6 6"/>',ajustes:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const NC={skin:"Piel",muscle:"Músculos",organ:"Órganos",bone:"Huesos"};
+const VISTAS={"lateral-left":["Lateral izquierda","Izq"],"lateral-right":["Lateral derecha","Der"],dorsal:["Dorsal","D"],ventral:["Ventral","V"],cranial:["Craneal","Cr"],caudal:["Caudal","Cd"]};
+const CAT={congenital:"Congénita / del desarrollo",degenerative:"Degenerativa",traumatic:"Traumática",neoplastic:"Neoplásica",infectious:"Infecciosa",metabolic:"Metabólica",inflammatory:"Inflamatoria"};
+const TIPO={photo:"Fotografía",histology:"Histología",radiograph:"Radiografía",ct:"Tomografía",illustration:"Ilustración"};
+let tt;const toast=m=>{const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)};
+
+/* ───────── Usuarios (guardados en este navegador) ───────── */
+const K="atlasvet:";let mem={};
+const lee=(k,d)=>{try{const v=localStorage.getItem(K+k);return v===null?d:JSON.parse(v)}catch{return mem[k]??d}};
+const pon=(k,v)=>{mem[k]=v;try{localStorage.setItem(K+k,JSON.stringify(v));return true}catch{return false}};
+const quita=k=>{delete mem[k];try{localStorage.removeItem(K+k)}catch{}};
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+async function clave(pw,sal,it=250000){
+  const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]);
+  return hex(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode(sal),iterations:it},k,256));
+}
+const norm=u=>u.trim().toLowerCase();
+let yo=null,mio=null;
+const VACIO=()=>({fav:[],hechas:[],notas:{},recientes:[]});
+const guardar=()=>{if(yo&&!pon("datos:"+yo,mio))toast("Este navegador no permite guardar datos")};
+function entrar(u){yo=u;mio={...VACIO(),...lee("datos:"+u,{})};pon("sesion",u);$("#login").hidden=true;$("#login").innerHTML="";$("#app").hidden=false;
+  $("#bCuenta").innerHTML=ic("user")+`<span class="solo-e">${esc(lee("usuarios",{})[u].nombre)}</span>`;ruta()}
+function salir(){quita("sesion");yo=mio=null;$$("dialog[open]").forEach(d=>d.close());$("#vista").innerHTML="";$("#app").hidden=true;verLogin()}
+function verLogin(crear){
+  const us=lee("usuarios",{}),ids=Object.keys(us);if(!ids.length)crear=true;
+  let sel=ids.length===1?ids[0]:null;const L=$("#login");L.hidden=false;
+  L.innerHTML=`<form novalidate><h1>Atlas Veterinario 3D</h1><div class="sub">${crear?"Crea tu usuario para empezar":"Ingresa tu usuario y contraseña"}</div>
+   ${crear?`<input class="campo" name="u" placeholder="Usuario" aria-label="Usuario" autocomplete="username" autocapitalize="words" maxlength="24">`:`<div class="usuarios">${ids.map(i=>`<button type="button" data-u="${esc(i)}" class="${i===sel?"on":""}">${esc(us[i].nombre)}</button>`).join("")}</div>`}
+   <input class="campo" name="p" type="password" placeholder="Contraseña" aria-label="Contraseña" autocomplete="${crear?"new":"current"}-password">
+   ${crear?`<input class="campo" name="p2" type="password" placeholder="Repite la contraseña" aria-label="Repite la contraseña" autocomplete="new-password">`:""}
+   <div class="err" role="alert"></div><button class="btn pri">${crear?"Crear usuario":"Ingresar"}</button>
+   ${crear&&!ids.length?"":`<button type="button" class="enl" data-cambia>${crear?"Ya tengo usuario":"Crear otro usuario"}</button>`}
+   <small>Tu usuario, notas y avance se guardan solo en este navegador.</small></form>`;
+  const f=$("form",L),err=m=>$(".err",L).textContent=m;
+  $$("[data-u]",L).forEach(b=>b.onclick=()=>{sel=b.dataset.u;$$("[data-u]",L).forEach(x=>x.classList.toggle("on",x===b));f.p.focus()});
+  const c=$("[data-cambia]",L);if(c)c.onclick=()=>verLogin(!crear);
+  f.onsubmit=async e=>{e.preventDefault();err("");const b=$(".btn.pri",f),pw=f.p.value;
+    if(!globalThis.crypto?.subtle)return err("Abre la app por https para usar el login.");
+    if(crear){const nombre=f.u.value.trim(),u=norm(nombre);
+      if(u.length<2)return err("Escribe un usuario de al menos 2 letras.");
+      if(Object.hasOwn(us,u))return err("Ese usuario ya existe en este navegador.");
+      if(pw.length<6)return err("La contraseña necesita al menos 6 caracteres.");
+      if(pw!==f.p2.value)return err("Las contraseñas no coinciden.");
+      b.disabled=true;const sal=hex(crypto.getRandomValues(new Uint8Array(16)));
+      pon("usuarios",{...lee("usuarios",{}),[u]:{nombre,sal,hash:await clave(pw,sal)}});entrar(u);
+    }else{if(!sel)return err("Elige tu usuario.");if(!pw)return err("Escribe tu contraseña.");
+      b.disabled=true;const ok=await clave(pw,us[sel].sal)===us[sel].hash;b.disabled=false;
+      if(!ok){f.p.value="";f.p.focus();return err("Contraseña incorrecta.")}entrar(sel)}};
+}
+function verCuenta(){
+  const us=lee("usuarios",{}),u=us[yo];
+  hoja("Mi cuenta",`<div class="cuerpo"><p style="margin-top:0">Sesión de <b>${esc(u.nombre)}</b>. ${mio.hechas.length} estudiadas, ${mio.fav.length} favoritas, ${Object.keys(mio.notas).length} con notas.</p>
+   <button class="btn pri" data-salir>Cerrar sesión</button>
+   <h3 style="font-size:15px;margin:24px 0 10px">Cambiar contraseña</h3><form><input class="campo" type="password" name="a" placeholder="Contraseña actual" aria-label="Contraseña actual" autocomplete="current-password"><input class="campo" type="password" name="n" placeholder="Contraseña nueva" aria-label="Contraseña nueva" autocomplete="new-password"><div class="err" role="alert"></div><button class="btn">Cambiar contraseña</button></form>
+   <h3 style="font-size:15px;margin:24px 0 6px">Eliminar usuario</h3><p class="nota-inf">Borra el usuario con sus notas, favoritos y avance de este navegador. No se puede deshacer.</p><button class="btn" style="color:var(--red)" data-borrar>Eliminar usuario</button></div>`);
+  const H=$("#hojaC");$("[data-salir]",H).onclick=salir;
+  $("form",H).onsubmit=async e=>{e.preventDefault();const f=e.target,er=$(".err",f);
+    if(f.n.value.length<6)return er.textContent="La nueva necesita al menos 6 caracteres.";
+    if(await clave(f.a.value,u.sal)!==u.hash)return er.textContent="La contraseña actual no es correcta.";
+    u.sal=hex(crypto.getRandomValues(new Uint8Array(16)));u.hash=await clave(f.n.value,u.sal);pon("usuarios",us);$("#dHoja").close();toast("Contraseña cambiada")};
+  let seguro=0;$("[data-borrar]",H).onclick=e=>{if(!seguro++){e.target.textContent="Toca otra vez para confirmar";return}delete us[yo];pon("usuarios",us);quita("datos:"+yo);salir()};
+}
+
+/* ───────── Datos ───────── */
+let D,TX,E={},P={},S={},F={},SP={},Visor,Fuse,visor,fuse;
+const href=id=>"#/"+id.split(".").join("/");
+const sisDe=e=>S[e.sis],delSis=id=>D.estructuras.filter(e=>e.sis===id),sisEsp=id=>D.sistemas.filter(s=>s.esp===id).sort((a,b)=>a.orden-b.orden);
+async function cargar(){
+  const j=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u+" "+r.status);return r.json()};
+  const [d,m]=await Promise.all([j("datos.json"),import("./visor3d.js")]);D=d;({Visor,Fuse}=m);
+  for(const e of D.estructuras)E[e.id]=e;for(const p of D.patologias)P[p.id]=p;for(const s of D.sistemas)S[s.id]=s;for(const f of D.fuentes)F[f.id]=f;for(const s of D.especies)SP[s.id]=s;
+  for(const s of D.sistemas){s.malla={};for(const e of delSis(s.id))for(const k of e.mallas)s.malla[k]=e}
+  TX=j("textos.json");TX.catch(()=>{});
+}
+const texto=async id=>{try{return (await TX)[id]}catch{TX=fetch("textos.json").then(r=>{if(!r.ok)throw 0;return r.json()});TX.catch(()=>{});return {k:[],h:"<p>No se pudo cargar el texto. Revisa tu conexión y vuelve a abrir la ficha.</p>"}}};
+
+/* ───────── Estado del visor ───────── */
+const V={capas:{},prof:0,dim:.3,separar:0,aislar:false,pielOpaca:false,vista:null,tab:"desc"};
+let ctx=null; // {sis, est, solo}
+const enfocar=s=>{const ss=sisEsp(s.esp),hondo=ss.at(-1).orden;V.capas={};for(const x of ss)V.capas[x.id]={visible:x.id===s.id||(s.orden===0&&x.orden===hondo),opacity:1};V.prof=s.orden};
+const pelar=(d,ss)=>{V.prof=d;V.capas={};for(const s of ss){const o=Math.min(1,Math.max(0,s.orden+1-d));V.capas[s.id]={visible:o>.02,opacity:Math.max(o,.02)}}};
+const datosV=()=>({capas:V.capas,dim:V.dim,separar:V.separar,aislar:V.aislar,pielOpaca:V.pielOpaca});
+function getVisor(){
+  if(visor!==undefined)return visor;
+  try{visor=new Visor({onPick:id=>{location.hash=href(id)},onManual:()=>{if(V.vista){V.vista=null;pintarUI();urlVista()}},
+    onHover:id=>$$(".lista a").forEach(a=>a.classList.toggle("hov",a.dataset.id===id)),
+    onEstado:e=>{const a=$("#aviso");if(e==="capa")return toast("No se pudo cargar una de las capas");if(!a)return;a.innerHTML=e==="cargando"?"Cargando modelo 3D…":e==="error"?`<span>No se pudo cargar el modelo 3D. Puedes seguir leyendo las fichas.</span><button class="btn" data-reintentar>Reintentar</button>`:"";const b=$("[data-reintentar]",a);if(b)b.onclick=mostrar}});
+  }catch(e){console.error(e);visor=null}
+  return visor}
+function montar(){const v=getVisor();if(v)v.montar($("#lienzo"));else $("#aviso").textContent="Tu navegador no puede mostrar 3D. Puedes seguir leyendo las fichas.";return v}
+function mostrar(){const v=getVisor();if(v&&ctx)v.mostrar({sistemas:sisEsp(ctx.sis.esp),activo:ctx.sis.id,sel:ctx.est?.id||null,estructura:ctx.est||null,solo:!!ctx.solo,orbita:!!ctx.orbita,vista:V.vista,...datosV()})}
+const cambio=()=>{visor?.actualizar(datosV());pintarUI();urlVista()};
+let tu;function urlVista(){clearTimeout(tu);tu=setTimeout(()=>{if(!ctx||ctx.orbita)return;const q=new URLSearchParams();if(V.vista)q.set("v",V.vista);if(V.separar>.01)q.set("x",Math.round(V.separar*100));
+  const vis=sisEsp(ctx.sis.esp).filter(s=>V.capas[s.id]?.visible).map(s=>s.slug+":"+Math.round(V.capas[s.id].opacity*100));
+  if(!ctx.solo&&vis.join()!==ctx.sis.slug+":100")q.set("l",vis.join(","));if(V.aislar)q.set("i","1");
+  const h=location.hash.split("?")[0],s=decodeURIComponent(q.toString());history.replaceState(null,"",h+(s?"?"+s:""))},250)}
+function leerVista(q,sis){
+  const ss=sisEsp(sis.esp);if(q.get("l")){for(const s of ss)V.capas[s.id]={visible:false,opacity:1};for(const p of q.get("l").split(",")){const[a,b]=p.split(":"),s=ss.find(x=>x.slug===a);if(s)V.capas[s.id]={visible:true,opacity:Math.min(1,Math.max(.05,(Number(b)||100)/100))}}}
+  const x=Number(q.get("x"));if(x>0)V.separar=Math.min(1,x/100);if(q.get("i")==="1")V.aislar=true;if(VISTAS[q.get("v")])V.vista=q.get("v")}
+function restablecer(){enfocar(ctx.sis);Object.assign(V,{dim:.3,separar:0,aislar:false,vista:null});cambio();visor?.encuadrar(true)}
+function ponVista(p){V.vista=p;visor?.vista(p);pintarUI();urlVista()}
+
+/* ───────── Piezas de interfaz ───────── */
+const rev=r=>r.status==="reviewed"?`<span class="chip g">Revisado por ${esc(r.by||"un veterinario")}</span>`:r.status==="sourced"?`<span class="chip g">Basado en fuentes, sin firma veterinaria</span>`:`<span class="chip o">Borrador sin revisión veterinaria</span>`;
+const esencial=k=>k.length?`<section class="esen"><h2 class="tit">Lo esencial</h2><ol>${k.map(x=>`<li>${x}</li>`).join("")}</ol></section>`:"";
+const refs=r=>r.length?`<h2 class="sec">Fuentes</h2><ol class="refs">${r.map(x=>`<li>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noreferrer">${esc(x.title)}</a>`:esc(x.title)}${x.year?` (${x.year})`:""}</li>`).join("")}</ol>`:"";
+const fotos=ids=>ids.length?`<div class="fotos">${ids.map(i=>D.media[i]).filter(Boolean).map(m=>`<figure><a href="${esc(m.url)}" target="_blank" rel="noreferrer"><img src="${esc(m.url)}" alt="${esc(m.cap||TIPO[m.tipo])}" loading="lazy"></a><figcaption><b>${TIPO[m.tipo]}</b>${m.tinc?` · Tinción ${esc(m.tinc)}`:""}${m.mag?` · ${m.mag}x`:""}<br>${esc(m.cap)}<small>${esc(m.autor)} · ${esc(m.lic)}</small></figcaption></figure>`).join("")}</div>`:`<p class="nota-inf" style="margin-top:14px">Todavía no hay imágenes.</p>`;
+const pieLegal=`<footer>Material de estudio. No reemplaza el diagnóstico ni la consulta veterinaria. Basado en <a href="https://vet-atlas.ketbome.com/es/" target="_blank" rel="noreferrer">Vet Atlas</a>, uso sin fines comerciales. <a href="#/creditos">Créditos y licencias</a></footer>`;
+const tarjE=e=>`<a class="card" href="${href(e.id)}"><b>${esc(e.t)}</b><br><i lang="la">${esc(e.nav)}</i><p>${esc(SP[sisDe(e).esp].nombre)} · ${NC[sisDe(e).mat]}</p></a>`;
+const tarjP=p=>`<a class="card" href="#/patologia/${p.id}"><b>${esc(p.t)}</b><p>${p.s}</p></a>`;
+function hoja(t,h){$("#hojaT").textContent=t;$("#hojaC").innerHTML=h;const d=$("#dHoja");if(!d.open)d.showModal()}
+const diseccion=()=>{const ss=sisEsp(ctx.sis.esp);return `<div class="bloque" data-disec><h2>Disección</h2><p>Desliza para retirar capas, de la piel al hueso.</p>
+  <input class="prof" type="range" min="0" max="${ss.length-1}" step=".05" value="${V.prof}" aria-label="Profundidad de disección">
+  <div class="pasos">${ss.map(s=>`<button data-paso="${s.orden}">${NC[s.mat]}</button>`).join("")}</div>
+  ${ss.map(s=>`<div class="capa"><span class="pt" style="background:${s.color}"></span><div>${NC[s.mat]}<br>${s.id===ctx.sis.id?"<small>En estudio</small>":`<a href="${href(s.id)}" data-estudiar="${s.id}">Estudiar</a>`}</div><button class="btn" data-ojo="${s.id}"></button></div>${s.mat==="skin"?`<label class="nota-inf" style="display:flex;gap:8px;align-items:center;margin:0 0 8px 20px"><input type="checkbox" data-opaca>Piel opaca</label>`:""}`).join("")}</div>`};
+function conectarDisec(r){
+  const ss=sisEsp(ctx.sis.esp);$(".prof",r).oninput=e=>{pelar(+e.target.value,ss);cambio()};
+  $$("[data-paso]",r).forEach(b=>b.onclick=()=>{pelar(+b.dataset.paso,ss);cambio()});
+  $$("[data-ojo]",r).forEach(b=>b.onclick=()=>{const c=V.capas[b.dataset.ojo]||{visible:false,opacity:1};V.capas[b.dataset.ojo]={visible:!c.visible,opacity:c.visible?c.opacity:1};cambio()});
+  $$("[data-estudiar]",r).forEach(a=>a.onclick=()=>{enfocar(S[a.dataset.estudiar]);$("#dHoja").close()});
+  $("[data-opaca]",r).onchange=e=>{V.pielOpaca=e.target.checked;cambio()};pintarUI()}
+const listaH=()=>`<div class="lista"><input class="campo" type="search" placeholder="Filtrar estructuras" aria-label="Filtrar estructuras"><div data-items></div></div>`;
+function conectarLista(r){
+  const it=$("[data-items]",r),q=$("input",r),n=s=>s.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"");
+  const pinta=()=>{const f=n(q.value.trim()),es=delSis(ctx.sis.id).filter(e=>!f||n(e.t).includes(f)||n(e.nav).includes(f));
+    it.innerHTML=ctx.sis.regiones.map(g=>{const x=es.filter(e=>e.reg===g.id);return x.length?`<h3>${esc(g.nombre)}</h3>`+x.map(e=>`<a href="${href(e.id)}" data-id="${e.id}" class="${ctx.est===e?"on":""}"><span class="pt" style="background:${e.color||ctx.sis.color}"></span><span>${esc(e.t)}</span>${mio.hechas.includes(e.id)?ic("ok"):"<span></span>"}<i lang="la">${esc(e.nav)}</i></a>`).join(""):""}).join("")||`<p class="nota-inf">Nada coincide con «${esc(q.value)}».</p>`;
+    $$("a",it).forEach(a=>{a.onmouseenter=()=>visor?.resaltar(a.dataset.id);a.onmouseleave=()=>visor?.resaltar(null);a.onclick=()=>{if($("#dHoja").open)$("#dHoja").close()}})};
+  q.oninput=pinta;pinta()}
+const desliz=()=>`<label>Separar <input type="range" min="0" max="1" step=".02" data-sep aria-label="Separar piezas"><output data-osep></output></label>${ctx.solo?"":`<label>Atenuar el resto <input type="range" min=".1" max="1" step=".02" data-dim aria-label="Atenuar el resto"><output data-odim></output></label>`}`;
+const conDesliz=r=>{$("[data-sep]",r).oninput=e=>{V.separar=+e.target.value;cambio()};const d=$("[data-dim]",r);if(d)d.oninput=e=>{V.dim=+e.target.value;cambio()}};
+const escenaH=()=>`<section class="escena" aria-label="Modelo 3D"><div class="lienzo" id="lienzo"><div class="aviso" id="aviso"></div>
+  <div class="info">${ctx.solo?`<b>${esc(ctx.est.t)}</b><i lang="la">${esc(ctx.est.nav)}</i><br><a class="btn" href="${href(ctx.est.id)}">${ic("volver")}Volver a la ficha</a>`:`<b>${esc(SP[ctx.sis.esp].nombre)} · ${NC[ctx.sis.mat]}</b><span data-nv></span>`}</div>
+  <div class="rosa" role="group" aria-label="Orientación">${[["dorsal",50,16],["ventral",50,84],["cranial",14,50],["caudal",86,50],["lateral-left",39,50],["lateral-right",61,50]].map(([p,x,y])=>`<button data-v="${p}" title="${VISTAS[p][0]}" aria-label="${VISTAS[p][0]}" style="left:${x}%;top:${y}%${p.startsWith("lat")?";width:30px;height:30px;font-size:10px":""}">${VISTAS[p][1]}</button>`).join("")}</div>
+  <div class="credito">Modelo: ${esc(F[ctx.est?.fuente||ctx.sis.fuente]?.name)}, ${esc(F[ctx.est?.fuente||ctx.sis.fuente]?.license)}</div></div>
+  <div class="ctrl"><select class="btn solo-m" data-sv aria-label="Vista"><option value="">Vista libre</option>${Object.entries(VISTAS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select>
+  ${ctx.solo?"":`<button class="btn solo-m" data-h="lista">${ic("lista")}Piezas</button><button class="btn solo-m" data-h="disec">${ic("capas")}Disección</button><button class="btn" data-aislar title="Aislar (I)">${ic("aislar")}Aislar</button>`}
+  <span class="solo-e fila" data-des>${desliz()}</span><button class="btn ico solo-m" data-h="ajustes" aria-label="Separar y atenuar">${ic("ajustes")}</button>
+  <button class="btn ico" data-reset title="Restablecer (R)" aria-label="Restablecer vista">${ic("reset")}</button>
+  <button class="btn ico" data-link title="Copiar enlace a esta vista" aria-label="Copiar enlace a esta vista">${ic("link")}</button>
+  <button class="btn ico atajos-b" data-h="atajos" title="Atajos" aria-label="Atajos y controles">${ic("ayuda")}</button>
+  ${ctx.est&&!ctx.solo?`<a class="btn ico" href="${href(ctx.sis.id)}" title="Quitar selección (Esc)" aria-label="Quitar selección">${ic("x")}</a>`:""}</div></section>`;
+function conectarEscena(r){
+  $$("[data-v]",r).forEach(b=>b.onclick=()=>ponVista(b.dataset.v));$("[data-sv]",r).onchange=e=>e.target.value&&ponVista(e.target.value);
+  const a=$("[data-aislar]",r);if(a)a.onclick=()=>{V.aislar=!V.aislar;cambio()};conDesliz($("[data-des]",r));$("[data-reset]",r).onclick=restablecer;
+  $("[data-link]",r).onclick=()=>{clearTimeout(tu);urlVista();setTimeout(async()=>{try{await navigator.clipboard.writeText(location.href);toast("Enlace copiado")}catch{toast("Copia el enlace desde la barra del navegador")}},300)};
+  $$("[data-h]",r).forEach(b=>b.onclick=()=>{const h=b.dataset.h,H=$("#hojaC");
+    if(h==="lista"){hoja("Estructuras",listaH());conectarLista(H)}if(h==="disec"){hoja("Capas",diseccion());conectarDisec(H)}
+    if(h==="ajustes"){hoja("Separar y atenuar",`<div class="cuerpo ctrl" style="flex-direction:column;align-items:start;gap:18px;border:0">${desliz()}</div>`);conDesliz(H);pintarUI()}
+    if(h==="atajos")hoja("Atajos y controles",`<div class="cuerpo"><p style="margin-top:0">Arrastra para girar, usa la rueda para acercar y haz clic en una pieza para abrir su ficha.</p><dl class="atajos"><dt>1 a 6</dt><dd>Vistas anatómicas</dd><dt>[ y ]</dt><dd>Reponer o retirar capas</dd><dt>I</dt><dd>Aislar la pieza</dd><dt>E</dt><dd>Separar o juntar</dd><dt>R</dt><dd>Restablecer</dd><dt>Esc</dt><dd>Quitar selección</dd><dt>Ctrl K o /</dt><dd>Buscar</dd></dl></div>`)})}
+function pintarUI(){
+  if(!ctx||ctx.orbita)return;const pc=x=>Math.round(x*100)+"%";
+  $$("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===V.vista));$$("[data-sv]").forEach(s=>s.value=V.vista||"");
+  $$("[data-aislar]").forEach(b=>{b.disabled=!ctx.est;b.classList.toggle("on",V.aislar);b.setAttribute("aria-pressed",V.aislar)});
+  $$("[data-sep]").forEach(i=>i.value=V.separar);$$("[data-osep]").forEach(o=>o.textContent=pc(V.separar));
+  $$("[data-dim]").forEach(i=>{i.value=V.dim;i.disabled=!ctx.est});$$("[data-odim]").forEach(o=>o.textContent=pc(V.dim));
+  $$(".prof").forEach(i=>i.value=V.prof);$$("[data-paso]").forEach(b=>b.classList.toggle("on",Math.round(V.prof)===+b.dataset.paso));
+  $$("[data-ojo]").forEach(b=>{const v=!!V.capas[b.dataset.ojo]?.visible;b.innerHTML=ic(v?"ojo":"noojo");b.setAttribute("aria-pressed",v);b.setAttribute("aria-label",(v?"Ocultar ":"Mostrar ")+NC[S[b.dataset.ojo].mat].toLowerCase())});
+  $$("[data-opaca]").forEach(c=>c.checked=V.pielOpaca);
+  const n=$("[data-nv]");if(n){const o=sisEsp(ctx.sis.esp).filter(s=>s!==ctx.sis&&V.capas[s.id]?.visible).map(s=>NC[s.mat].toLowerCase());n.textContent=(V.vista?VISTAS[V.vista][0]:"Vista libre")+(o.length?", con "+o.join(", "):"")}
+}
+
+/* ───────── Pantallas ───────── */
+const avance=id=>{const t=D.estructuras.filter(e=>e.id.startsWith(id+".")),h=t.filter(e=>mio.hechas.includes(e.id)).length;return{t:t.length,h}};
+function inicio(){
+  const s=S["cat.skeletal"];ctx={sis:s,est:null,orbita:true};
+  $("#vista").innerHTML=`<main class="wrap"><section class="hero"><div><h1>Explora la anatomía animal pieza por pieza</h1><p>Modelos 3D de perro, gato, vaca y caballo. Toca un hueso, músculo u órgano para ver su nombre en latín, su descripción y las patologías que lo afectan.</p><div class="fila"><a class="btn pri" href="#/${mio.recientes[0]?mio.recientes[0].split(".").join("/"):"dog/skeletal"}">${mio.recientes[0]&&E[mio.recientes[0]]?"Seguir con "+esc(E[mio.recientes[0]].t):"Empezar con el perro"}</a><button class="btn" data-b>${ic("buscar")}Buscar entre ${D.estructuras.length} estructuras</button></div></div>
+   <div class="lamina" id="lienzo"><div class="aviso" id="aviso"></div><div class="pie-lam"><i lang="la">Felis catus</i>, esqueleto. Toca un hueso para abrir su ficha.</div></div></section>
+   <h2 class="sec">Especies</h2><div class="grid">${D.especies.map(e=>{const a=avance(e.id);return `<div class="card"><h3><a href="#/${e.id}">${esc(e.nombre)}</a></h3><i lang="la">${esc(e.latin)}</i><p>${a.t} estructuras · ${D.patologias.filter(p=>p.esp.includes(e.id)).length} patologías</p><div class="sis4">${sisEsp(e.id).reverse().map(s=>`<a href="${href(s.id)}"><span class="pt" style="background:${s.color}"></span>${NC[s.mat]}</a>`).join("")}</div><div class="barra"><span style="width:${a.h/a.t*100}%"></span></div><p>${a.h} de ${a.t} estudiadas</p></div>`}).join("")}</div>${pieLegal}</main>`;
+  $("[data-b]").onclick=abrirBuscar;if(montar())mostrar()}
+function especie(id){ctx=null;const e=SP[id];
+  $("#vista").innerHTML=`<main class="wrap"><h1 style="font-size:32px;font-weight:800">${esc(e.nombre)}</h1><i lang="la">${esc(e.latin)}</i><p class="nota-inf">De lo superficial a lo profundo. En cada sistema puedes mostrar los demás como capas.</p><div class="grid">${sisEsp(id).map(s=>{const a=avance(s.id);return `<a class="card" href="${href(s.id)}"><h3><span class="pt" style="display:inline-block;margin-right:8px;background:${s.color}"></span>${esc(s.nombre)}</h3><p>${a.t} estructuras, ${a.h} estudiadas</p><div class="barra"><span style="width:${a.h/a.t*100}%"></span></div></a>`}).join("")}</div><h2 class="sec">Patologías</h2><div class="grid">${D.patologias.filter(p=>p.esp.includes(id)).map(tarjP).join("")}</div>${pieLegal}</main>`}
+function atlas(sis,est,q){
+  const mismo=ctx&&!ctx.solo&&!ctx.orbita&&ctx.sis===sis&&$(".atlas"),selAntes=ctx?.est;ctx={sis,est};
+  if(!V.capas[sis.id])enfocar(sis);else if(!V.capas[sis.id].visible)V.capas[sis.id]={visible:true,opacity:1};
+  if(selAntes!==est)V.vista=null;if(!est)V.aislar=false;if(q.size)leerVista(q,sis);
+  if(!mismo)$("#vista").innerHTML=`<main class="atlas"><aside class="lado izq">${diseccion()}${listaH()}</aside><div id="esc" style="display:contents"></div><aside class="lado der" id="ficha"></aside></main>`;
+  // La escena se vuelve a dibujar sin sacar el lienzo 3D de la página.
+  const v=getVisor();if(v?.el.isConnected)v.el.remove();$("#esc").innerHTML=escenaH();conectarEscena($("#esc"));
+  if(!mismo){conectarDisec($(".lado.izq"));conectarLista($(".lado.izq .lista"))}
+  else $$(".lista a").forEach(a=>{const on=a.dataset.id===est?.id;a.classList.toggle("on",on);if(on)a.scrollIntoView({block:"nearest"})});
+  pintarUI();if(montar())mostrar();est?ficha(est):resumen(sis);urlVista()}
+function resumen(s){const a=avance(s.id);$("#ficha").scrollTop=0;$("#ficha").innerHTML=`<article class="ficha"><div class="migas"><a href="#/${s.esp}">${esc(SP[s.esp].nombre)}</a></div><h1>${esc(s.nombre)}</h1><p>Toca una pieza del modelo o elígela en la lista para abrir su ficha.</p><p class="nota-inf">${a.h} de ${a.t} estructuras estudiadas</p><div class="barra"><span style="width:${a.h/a.t*100}%"></span></div>${s.regiones.map(r=>{const x=delSis(s.id).filter(e=>e.reg===r.id);return x.length?`<h2 class="sec" style="margin-top:24px">${esc(r.nombre)}</h2><div class="fila" style="margin:0">${x.map(e=>`<a class="btn" href="${href(e.id)}">${esc(e.t)}</a>`).join("")}</div>`:""}).join("")}</article>`}
+async function ficha(e){
+  mio.recientes=[e.id,...mio.recientes.filter(x=>x!==e.id)].slice(0,12);guardar();
+  const s=sisDe(e),B=$("#ficha"),fu=F[e.fuente];B.scrollTop=0;
+  B.innerHTML=`<article class="ficha"><div class="migas"><a href="#/${s.esp}">${esc(SP[s.esp].nombre)}</a> / <a href="${href(s.id)}">${esc(s.nombre)}</a></div><h1>${esc(e.t)}</h1><p class="la" lang="la">${esc(e.nav)}</p><p>${e.s}</p>
+   <div class="fila">${rev(e.rev)}<span class="chip">${e.par?"Par (izquierdo y derecho)":"Impar"}</span></div>
+   <div class="fila"><button class="btn" data-hecha></button><button class="btn" data-fav></button><a class="btn" href="#/3d/${e.id.split(".").join("/")}">${ic("cubo")}Pieza sola</a></div>
+   ${e.fid==="illustrative"?`<p class="nota-inf">Esta pieza es una forma esquemática, no un escaneo.</p>`:""}${fu?`<p class="nota-inf">Modelo 3D: <a href="${esc(fu.url)}" target="_blank" rel="noreferrer">${esc(fu.name)}</a>, ${esc(fu.license)}</p>`:""}
+   <div data-k></div><div class="tabs" role="tablist">${[["desc","Descripción"],["pat",`Patologías (${e.pat.length})`],["img",`Imágenes (${e.med.length})`],["nota","Mis notas"]].map(([k,t])=>`<button role="tab" data-t="${k}">${t}</button>`).join("")}</div><div data-c></div>
+   ${e.rel.length?`<h2 class="sec">Estructuras relacionadas</h2><div class="fila" style="margin:0">${e.rel.map(i=>E[i]).filter(Boolean).map(r=>`<a class="btn" href="${href(r.id)}">${esc(r.t)}</a>`).join("")}</div>`:""}${refs(e.refs)}
+   <footer>Material de estudio. No reemplaza la consulta veterinaria. <a href="https://vet-atlas.ketbome.com/es/${e.id.split(".").join("/")}/" target="_blank" rel="noreferrer">Ver ficha original</a> · <a href="https://github.com/Ketbome/vet-atlas/issues/new/choose" target="_blank" rel="noreferrer">Avisar un error al autor</a></footer></article>`;
+  const marca=()=>{const h=mio.hechas.includes(e.id),f=mio.fav.includes(e.id),bh=$("[data-hecha]",B),bf=$("[data-fav]",B);bh.classList.toggle("on",h);bh.innerHTML=ic("ok")+(h?"Estudiada":"Marcar estudiada");bf.classList.toggle("on",f);bf.innerHTML=ic("estrella")+(f?"En favoritos":"Favorito")};
+  const alt=(k)=>{mio[k]=mio[k].includes(e.id)?mio[k].filter(x=>x!==e.id):[...mio[k],e.id];guardar();marca()};
+  $("[data-hecha]",B).onclick=()=>{alt("hechas");const L=$(".lado.izq .lista");if(L&&!$("input",L).value)conectarLista(L)};$("[data-fav]",B).onclick=()=>alt("fav");marca();
+  const pt=texto(e.id),c=$("[data-c]",B);
+  const tab=async k=>{V.tab=k;$$("[data-t]",B).forEach(b=>b.setAttribute("aria-selected",b.dataset.t===k));
+    if(k==="desc"){c.innerHTML=`<p class="nota-inf">Cargando…</p>`;const t=await pt;if(V.tab==="desc")c.innerHTML=`<div class="texto">${t.h}</div>`}
+    if(k==="pat")c.innerHTML=e.pat.length?`<div class="items">${e.pat.map(i=>P[i]).filter(Boolean).map(tarjP).join("")}</div>`:`<p class="nota-inf" style="margin-top:14px">Todavía no hay patologías enlazadas.</p>`;
+    if(k==="img")c.innerHTML=fotos(e.med);
+    if(k==="nota"){c.innerHTML=`<textarea class="campo" placeholder="Escribe tus apuntes de ${esc(e.t)}" aria-label="Mis notas">${esc(mio.notas[e.id]||"")}</textarea><p class="nota-inf">Se guarda solo mientras escribes.</p>`;$("textarea",c).oninput=x=>{const v=x.target.value;if(v.trim())mio.notas[e.id]=v;else delete mio.notas[e.id];guardar()}}};
+  $$("[data-t]",B).forEach(b=>b.onclick=()=>tab(b.dataset.t));tab(V.tab);
+  const t=await pt,k=$("[data-k]",B);if(ctx?.est===e&&k)k.innerHTML=esencial(t.k)}
+function pieza(e,q){ctx={sis:sisDe(e),est:e,solo:true};V.separar=0;V.vista=null;if(q.size)leerVista(q,ctx.sis);$("#vista").innerHTML=`<main class="solo">${escenaH()}</main>`;$(".solo .escena").style.height="100%";conectarEscena($("#vista"));pintarUI();if(montar())mostrar()}
+async function patologia(p){ctx=null;
+  $("#vista").innerHTML=`<main class="wrap pat"><article><div class="migas"><a href="#/patologias">Patologías</a></div><h1>${esc(p.t)}</h1><p>${p.s}</p><div class="fila"><span class="chip o">${CAT[p.cat]}</span>${p.esp.map(i=>`<span class="chip">${esc(SP[i]?.nombre)}</span>`).join("")}${rev(p.rev)}</div><div data-k></div><div class="texto" data-h><p class="nota-inf">Cargando…</p></div>${refs(p.refs)}${pieLegal}</article><aside><h2 class="tit">Estructuras afectadas</h2><div class="items">${p.est.map(i=>E[i]).filter(Boolean).map(tarjE).join("")}</div><h2 class="tit" style="margin-top:26px">Imágenes</h2>${fotos(p.med)}</aside></main>`;
+  const h=$("[data-h]"),k=$("[data-k]"),t=await texto(p.id);h.innerHTML=t.h;k.innerHTML=esencial(t.k)}
+let fEsp="",fCat="";
+function patologias(){ctx=null;$("#vista").innerHTML=`<main class="wrap"><h1 style="font-size:30px;font-weight:800">Patologías</h1><div class="fila" style="margin:16px 0"><select class="btn" data-e aria-label="Especie"><option value="">Todas las especies</option>${D.especies.map(e=>`<option value="${e.id}">${esc(e.nombre)}</option>`).join("")}</select><select class="btn" data-c aria-label="Tipo"><option value="">Todos los tipos</option>${Object.entries(CAT).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select><span class="nota-inf" data-n></span></div><div class="grid" data-g></div>${pieLegal}</main>`;
+  const e=$("[data-e]"),c=$("[data-c]"),p=()=>{fEsp=e.value;fCat=c.value;const l=D.patologias.filter(x=>(!fEsp||x.esp.includes(fEsp))&&(!fCat||x.cat===fCat)).sort((a,b)=>a.t.localeCompare(b.t,"es"));$("[data-n]").textContent=l.length+(l.length===1?" patología":" patologías");$("[data-g]").innerHTML=l.map(tarjP).join("")};e.value=fEsp;c.value=fCat;e.onchange=c.onchange=p;p()}
+function miEstudio(){ctx=null;const b=(t,ids,v)=>`<h2 class="sec">${t}</h2>${ids.length?`<div class="grid">${ids.map(i=>E[i]).filter(Boolean).map(tarjE).join("")}</div>`:`<p class="nota-inf">${v}</p>`}`;
+  $("#vista").innerHTML=`<main class="wrap"><h1 style="font-size:30px;font-weight:800">Mi estudio</h1><p class="nota-inf">${mio.hechas.length} de ${D.estructuras.length} estructuras estudiadas</p><div class="barra" style="background:var(--card)"><span style="width:${mio.hechas.length/D.estructuras.length*100}%"></span></div>${b("Favoritos",mio.fav,"Toca «Favorito» en una ficha para guardarla aquí.")}${b("Con notas",Object.keys(mio.notas),"Escribe en «Mis notas» dentro de una ficha.")}${b("Vistas hace poco",mio.recientes,"Aquí aparecerán las fichas que abras.")}</main>`}
+function creditos(){ctx=null;const us=new Set([...D.sistemas.map(s=>s.fuente),...D.estructuras.map(e=>e.fuente).filter(Boolean),"placeholder","wikimedia-commons"]);
+  $("#vista").innerHTML=`<main class="wrap"><h1 style="font-size:30px;font-weight:800">Créditos y licencias</h1><div class="texto" style="max-width:70ch;margin-top:14px"><p>Esta app es una reconstrucción de <a href="https://github.com/Ketbome/vet-atlas" target="_blank" rel="noreferrer">Vet Atlas</a>, de Ketbome y colaboradores. No es el sitio oficial. Se cambió la interfaz y se agregaron usuarios, notas, favoritos y avance.</p><ul><li>Código original: licencia MIT.</li><li>Textos de anatomía y patologías: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. Se convirtieron a otro formato sin cambiar su contenido.</li><li>Modelos e imágenes: cada uno con su licencia. Algunos huesos del perro son CC BY-NC, así que esta app no puede usarse con fines comerciales.</li></ul></div><h2 class="sec">Modelos 3D e imágenes</h2><div class="items">${D.fuentes.filter(f=>us.has(f.id)).map(f=>`<div class="card"><a href="${esc(f.url)}" target="_blank" rel="noreferrer">${esc(f.name)}</a><p>${esc(f.license)}</p></div>`).join("")}</div></main>`}
+function ruta(){
+  if(!yo||!D)return;const [p,qs]=(location.hash.slice(1)||"/").split("?"),r=p.split("/").filter(Boolean),q=new URLSearchParams(qs||"");
+  $$("dialog[open]").forEach(d=>d.close());const nav={patologias:1,patologia:1,mio:2,creditos:3}[r[0]]??(r[0]?-1:0);$$("#nav a").forEach((a,i)=>a.classList.toggle("on",i===nav));
+  const era=!!ctx&&!ctx.orbita&&!!$(".atlas");
+  const e3=r[0]==="3d"&&E[r.slice(1).join(".")],e=E[r.join(".")],s=S[r.slice(0,2).join(".")];let t="";
+  
+  if(!r.length)inicio();else if(e3){pieza(e3,q);t=e3.t}else if(r[0]==="patologia"&&P[r[1]]){patologia(P[r[1]]);t=P[r[1]].t}
+  else if(r[0]==="patologias"){patologias();t="Patologías"}else if(r[0]==="mio"){miEstudio();t="Mi estudio"}else if(r[0]==="creditos"){creditos();t="Créditos"}
+  else if(r.length===3&&e){atlas(s,e,q);t=e.t}else if(r.length===2&&s){atlas(s,null,q);t=s.nombre+", "+SP[s.esp].nombre}else if(r.length===1&&SP[r[0]]){especie(r[0]);t=SP[r[0]].nombre}
+  else{ctx=null;$("#vista").innerHTML=`<main class="wrap"><h1>No encontramos esa página</h1><p>Puede que la estructura haya cambiado de nombre.</p><a class="btn pri" href="#/">Volver al inicio</a></main>`}
+  document.title=(t?t+" · ":"")+"Atlas Veterinario 3D";if(!(era&&$(".atlas")))scrollTo(0,0)}
+
+/* ───────── Búsqueda y teclado ───────── */
+let resAct=0;
+function abrirBuscar(){if(!yo||$("#dBuscar").open)return;$("#dBuscar").showModal();$("#q").value="";buscar();$("#q").focus()}
+function buscar(){
+  fuse??=new Fuse([...D.estructuras.map(e=>({h:href(e.id),t:e.t,k:[e.nav,e.en||""],s:e.nav+" · "+SP[sisDe(e).esp].nombre,e:1})),...D.patologias.map(p=>({h:"#/patologia/"+p.id,t:p.t,k:[p.en||""],s:p.s.replace(/<[^>]+>/g,"")}))],{keys:[{name:"t",weight:3},{name:"k",weight:2},{name:"s",weight:1}],threshold:.35,ignoreLocation:true,ignoreDiacritics:true,minMatchCharLength:2});
+  const q=$("#q").value.trim(),r=q.length<2?mio.recientes.map(i=>E[i]).filter(Boolean).slice(0,8).map(e=>({h:href(e.id),t:e.t,s:e.nav+" · "+SP[sisDe(e).esp].nombre,e:1})):fuse.search(q,{limit:24}).map(x=>x.item);
+  const g=(t,l)=>l.length?`<h3>${t}</h3>`+l.map(x=>`<a href="${x.h}">${esc(x.t)}<small>${esc(x.s).replace(/&amp;(\w+|#\d+);/g,"&$1;")}</small></a>`).join(""):"";
+  $("#res").innerHTML=q.length<2?(g("Vistas hace poco",r)||`<p class="nota-inf" style="padding:0 12px">Escribe al menos 2 letras. Funciona en español, inglés y latín.</p>`):g("Estructuras",r.filter(x=>x.e))+g("Patologías",r.filter(x=>!x.e))||`<p class="nota-inf" style="padding:0 12px">Sin resultados para «${esc(q)}».</p>`;resAct=0;marcaRes()}
+const marcaRes=()=>$$("#res a").forEach((a,i)=>{a.classList.toggle("on",i===resAct);if(i===resAct&&resAct)a.scrollIntoView({block:"nearest"})});
+$("#q").oninput=buscar;
+$("#q").onkeydown=e=>{const n=$$("#res a").length;if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(n)resAct=(resAct+(e.key==="ArrowDown"?1:n-1))%n;marcaRes()}if(e.key==="Enter"){const a=$$("#res a")[resAct];if(a){e.preventDefault();$("#dBuscar").close();location.hash=a.getAttribute("href")}}};
+$("#res").onclick=e=>{if(e.target.closest("a"))$("#dBuscar").close()};
+$$("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-cerrar]"))d.close()}));
+addEventListener("keydown",e=>{
+  if(!yo||!D)return;const w=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
+  if((e.key==="k"&&(e.ctrlKey||e.metaKey))||(e.key==="/"&&!w)){e.preventDefault();return abrirBuscar()}
+  if((w&&e.target.type!=="range")||e.ctrlKey||e.metaKey||e.altKey||!ctx||ctx.orbita||$("dialog[open]"))return;const k=e.key.toLowerCase(),ss=sisEsp(ctx.sis.esp);
+  if(k>="1"&&k<="6")ponVista(Object.keys(VISTAS)[k-1]);else if(k==="escape"&&ctx.est)location.hash=ctx.solo?href(ctx.est.id):href(ctx.sis.id);
+  else if(k==="i"&&ctx.est&&!ctx.solo){V.aislar=!V.aislar;cambio()}else if(k==="e"){V.separar=V.separar>.01?0:.5;cambio()}else if(k==="r")restablecer();
+  else if((k==="["||k==="]")&&!ctx.solo){pelar(Math.min(ss.length-1,Math.max(0,Math.round((V.prof+(k==="]"?.5:-.5))*2)/2)),ss);cambio()}else return;e.preventDefault()});
+
+/* ───────── Arranque ───────── */
+$("#bBuscar").innerHTML=ic("buscar")+'<span class="solo-e">Buscar</span>';$("#bBuscar").onclick=abrirBuscar;$("#bCuenta").onclick=verCuenta;$("[data-cerrar]").innerHTML=ic("x");
+addEventListener("hashchange",ruta);
+const ses=lee("sesion",null);if(ses&&Object.hasOwn(lee("usuarios",{}),ses))entrar(ses);else verLogin();
+cargar().then(ruta).catch(e=>{console.error(e);$("#vista").innerHTML=`<main class="wrap"><h1>No se pudieron cargar los datos</h1><p>${location.protocol==="file:"?"Esta app no funciona abriendo el archivo directo. Súbela a GitHub Pages.":"Revisa que datos.json y visor3d.js estén junto a index.html en el repositorio, y recarga la página."}</p></main>`});
+</script>
+</body>
+</html>
