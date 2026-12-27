@@ -20,6 +20,8 @@ No funciona abriendo `index.html` con doble clic: necesita estar en un servidor.
 | `visor3d.js` | Motor 3D (incluye three.js, camera-controls, three-mesh-bvh y Fuse.js, con sus licencias al final del archivo) |
 | `asistente.js` | Asistente: voz, preguntas, quiz y conexión opcional con Claude |
 | `datos.json` | Especies, sistemas, estructuras, patologías, imágenes y fuentes |
+| `secciones.js` | Secciones Reforzamiento y Buscador |
+| `reforzamiento.json` | Banco de preguntas de los quizzes |
 | `version.txt` | Número de la versión publicada |
 | `textos.json` | Textos completos de las fichas |
 | `modelo-*.glb` | 16 modelos 3D: 4 especies por 4 sistemas |

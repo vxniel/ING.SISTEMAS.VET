@@ -151,12 +151,13 @@ export function crear(A){
   /* ───────── Conversación y órdenes de voz ───────── */
   const uno=l=>l[Math.floor(Math.random()*l.length)],bot=(t,q=t)=>`<button class="btn" data-q="${esc(q)}">${esc(t)}</button>`;
   const hora=()=>{const h=new Date().getHours();return h<6||h>=20?"Buenas noches":h<13?"Buenos días":"Buenas tardes"};
-  function planes(){const m=A.mio(),u=E[m.recientes[0]],c=A.ctx(),l=[];if(u)l.push(bot("Seguir con "+u.t,"Abre "+u.t+" "+ESP[S[u.sis].esp][0]));l.push(bot("Hacer un quiz","Quiz"),bot("Pieza al azar"),bot("Patología del día"),bot("Qué me falta estudiar"),bot("Un dato curioso"));if(clave())l.push(bot("Caso clínico","Hazme un caso clínico por etapas"));return `<div class="fila">${l.join("")}</div>`}
+  function planes(){const m=A.mio(),u=E[m.recientes[0]],c=A.ctx(),l=[];if(u)l.push(bot("Seguir con "+u.t,"Abre "+u.t+" "+ESP[S[u.sis].esp][0]));l.push(bot("Hacer un quiz","Quiz"),bot("Reforzamiento"),bot("Pieza al azar"),bot("Patología del día"),bot("Qué me falta estudiar"),bot("Un dato curioso"));if(clave())l.push(bot("Caso clínico","Hazme un caso clínico por etapas"));return `<div class="fila">${l.join("")}</div>`}
   const pendientes=()=>{const m=A.mio(),c=A.ctx(),s=c&&!c.orbita?c.sis:S[E[m.recientes[0]]?.sis]||S["dog.skeletal"];return {s,l:D.estructuras.filter(e=>e.sis===s.id&&!m.hechas.includes(e.id))}};
   // Órdenes que funcionan igual con o sin clave.
   function orden(q){
     const n=norm(q).replace(/[¿?¡!.,]/g," ").replace(/\b(por favor|porfa|oye|asistente|ya)\b/g," ").replace(/\s+/g," ").trim(),c=A.ctx(),e=c&&!c.orbita?c.est:null,ok=t=>({h:`<p>${t}</p>`,mudo:1});
     if(/^(para|parar|detente|callate|silencio|basta|deja de leer|deten la lectura)( de leer| la lectura)?$/.test(n)){callar();return ok("Lectura detenida.")}
+    if(/\b(quiz|repas|reforz|preguntas|examen|prueba)/.test(n)){const m=[["embrio",/embri|placent|somit/],["bioq",/bioquim|enzima|lactato/],["fisica",/fisica|newton/],["artro",/artrolog|articulac/],["planos",/planos/],["columna",/columna|vertebr|costill/],["osteo",/puntos debiles|osteolog/],["mio",/miolog/]].find(([,x])=>x.test(n));if(m||/reforz|mis errores/.test(n)){location.hash="#/reforzar"+(m?"/"+m[0]:"");return ok("Abrí Reforzamiento. Elige cuántas preguntas quieres.")}}
     if(/^(pausa|pausar|espera|un momento)( la lectura)?$/.test(n))return ok(pausada?"Lectura en pausa. Di «sigue» para continuar.":"Ahora no estoy leyendo nada.");
     if(/^(sigue|continua|reanuda|seguir)( leyendo| la lectura)?$/.test(n)&&previa){pista=previa;pista.pausa=false;sonar();return ok("Sigo leyendo.")}
     if(/^(repite|repitelo|otra vez|de nuevo|repite eso)$/.test(n)&&(previa||dicho)){if(previa){pista=previa;repetir()}else decir(dicho,A.vel());return ok("Repito.")}
