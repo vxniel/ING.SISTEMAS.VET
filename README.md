@@ -24,6 +24,10 @@ No funciona abriendo `index.html` con doble clic: necesita estar en un servidor.
 | `reforzamiento.json` | Banco de preguntas de los quizzes |
 | `version.txt` | Número de la versión publicada |
 | `textos.json` | Textos completos de las fichas |
+| `bioquimica.html` y `bioquimica.json` | Mapa Bioquímica 3D: ruta de estudio, cuerpo, célula, conceptos y calculadora |
+| `canino.html` y `canino.json` | Mapa Anatomía canina 3D: ruta de estudio, huesos, músculos, órganos, conceptos y galería |
+| `mapas3d.js` | Motor de esos dos mapas (three.js y meshoptimizer) |
+| `conceptos.json` | Conceptos de los dos mapas para el Buscador y el asistente |
 | `modelo-*.glb` | 16 modelos 3D: 4 especies por 4 sistemas |
 
 ## Al publicar un cambio

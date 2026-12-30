@@ -116,6 +116,7 @@ dialog .cuerpo{padding:16px}
 footer{border-top:1px solid var(--border);margin-top:44px;padding-top:16px;font-size:12px;color:var(--muted)}
 .solo{height:calc(100dvh - var(--top))}.solo .info{font-size:13px}.solo .info b{font-size:20px}
 .elige{margin:0 0 16px}.elige span{display:block;font-weight:700;margin-bottom:9px}.elige div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:440px}.elige .btn{padding:8px 4px;min-height:44px}
+.mapa{height:calc(100dvh - var(--top))}.mapa iframe{display:block;width:100%;height:100%;border:0;background:var(--bg)}
 /* color por animal */
 .esp{position:relative;overflow:hidden;padding-top:20px!important;border-color:color-mix(in srgb,var(--b,var(--border)) 45%,var(--border))}.esp::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--e)}
 .chip.ce{color:var(--b);border-color:color-mix(in srgb,var(--b) 50%,transparent)}.ces .chip{margin:2px 4px 0 0}
@@ -156,6 +157,7 @@ footer{border-top:1px solid var(--border);margin-top:44px;padding-top:16px;font-
  .escena{height:58dvh;min-height:380px}.solo .escena,.solo{height:calc(100dvh - var(--top) - 54px)}
  #asis{left:0;width:auto;top:auto;bottom:calc(54px + env(safe-area-inset-bottom));height:60dvh;border:0;border-top:1px solid var(--orange);border-radius:16px 16px 0 0}#aForm{padding-bottom:10px}#leyendo{left:12px;bottom:calc(66px + env(safe-area-inset-bottom))}#selec{right:12px;left:12px;justify-content:center}.con-asis .escena{height:calc(40dvh - 110px);min-height:0}.con-asis .escena .ctrl,.con-asis .credito,.con-asis .info{display:none}.con-asis #leyendo{bottom:auto;top:calc(var(--top) + 6px);left:12px}
  .watermark{bottom:calc(64px + env(safe-area-inset-bottom));right:12px}
+ .mapa{height:calc(100dvh - var(--top) - 54px - env(safe-area-inset-bottom))}.con-asis .mapa{height:calc(40dvh - var(--top))}
  .solo-m{display:inline-flex}.solo-e,.rosa,.atajos-b{display:none!important}
  .ctrl{gap:6px;padding:6px 8px;flex-wrap:nowrap;overflow-x:auto}.ctrl .btn{min-height:44px;padding:0 11px;flex:none}.ctrl .btn.ico{width:44px;padding:0}.ctrl label{flex:none}
  .pat{grid-template-columns:minmax(0,1fr)}.toast{bottom:74px}
@@ -169,7 +171,7 @@ footer{border-top:1px solid var(--border);margin-top:44px;padding-top:16px;font-
 <div id="app" hidden>
   <header class="top">
     <a class="marca" href="#/">Mapa Clickeable General</a>
-    <nav id="nav" aria-label="Secciones"><a href="#/">Inicio</a><a href="#/buscador">Buscador</a><a href="#/reforzar">Reforzar</a><a href="#/patologias">Patologías</a><a href="#/mio">Mi estudio</a><a href="#/creditos" id="nCred" hidden>Créditos</a></nav>
+    <nav id="nav" aria-label="Secciones"><a href="#/">Inicio</a><a href="#/mapas">Mapas 3D</a><a href="#/buscador">Buscador</a><a href="#/reforzar">Reforzar</a><a href="#/patologias">Patologías</a><a href="#/mio">Mi estudio</a></nav>
     <button class="btn pri" id="bAsis" aria-label="Asistente"></button>
     <button class="btn" id="bBuscar" aria-label="Buscar"></button>
     <button class="btn" id="bCuenta" aria-label="Mi cuenta"></button>
@@ -185,7 +187,7 @@ footer{border-top:1px solid var(--border);margin-top:44px;padding-top:16px;font-
 
 <script type="module">
 /* ───────── Versión: si hay una más nueva publicada, la carga sola ───────── */
-const VERSION="2026.12.27-9",conV=u=>u+"?v="+VERSION;
+const VERSION="2026.12.30-1",conV=u=>u+"?v="+VERSION;
 async function hayNueva(){try{const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});const v=r.ok?(await r.text()).trim():"";return /^[\w.-]{3,20}$/.test(v)&&v!==VERSION?v:""}catch{return ""}}
 hayNueva().then(async v=>{if(!v)return;try{if(sessionStorage.getItem("atlasvet:probada")===v)return;sessionStorage.setItem("atlasvet:probada",v);await fetch(location.pathname,{cache:"reload"})}catch{return}location.reload()});
 let ultRev=Date.now();document.addEventListener("visibilitychange",async()=>{if(document.hidden||Date.now()-ultRev<6e4)return;ultRev=Date.now();if(await hayNueva())toast("Hay una versión nueva. Recarga la página.")});
@@ -245,7 +247,7 @@ const verCred=()=>yo==="vxniel";
 let marcarFicha=null,yo=null,mio=null,asis=null,sec=null,Voz=null,sinLeer=0;
 const VACIO=()=>({fav:[],hechas:[],notas:{},recientes:[]});
 const guardar=()=>{if(yo&&!pon("datos:"+yo,mio))toast("Este navegador no permite guardar datos")};
-function entrar(u,fija=true){yo=u;mio={...VACIO(),...lee("datos:"+u,{})};if(fija)pon("sesion",u);else{quita("sesion");try{sessionStorage.setItem(K+"sesion",u)}catch{}}$("#login").hidden=true;$("#login").innerHTML="";$("#app").hidden=false;$("#nCred").hidden=!verCred();
+function entrar(u,fija=true){yo=u;mio={...VACIO(),...lee("datos:"+u,{})};if(fija)pon("sesion",u);else{quita("sesion");try{sessionStorage.setItem(K+"sesion",u)}catch{}}$("#login").hidden=true;$("#login").innerHTML="";$("#app").hidden=false;
   $("#bCuenta").innerHTML=ic("user")+`<span class="solo-e">${esc(USUARIOS[u].nombre)}</span>`;ruta()}
 function cerrarLocal(borra=true){asis?.cerrar();if(borra){quita("sesion");guardaTok(null);try{sessionStorage.removeItem(K+"sesion")}catch{}}pend=null;yo=mio=null;$$("dialog[open]").forEach(d=>d.close());$("#vista").innerHTML="";$("#app").hidden=true}
 function salir(){if(SERVIDOR&&miTok)srv({a:"salir",u:yo,t:miTok}).catch(()=>{});cerrarLocal();verLogin()}
@@ -270,7 +272,7 @@ function verLogin(aviso){
     if(rec)pon("recordado",{u:x.nombre,p:pw});else quita("recordado");entrar(u,rec)};
 }
 function verCuenta(){
-  hoja("Mi cuenta",`<div class="cuerpo"><p style="margin-top:0">Sesión de <b>${esc(USUARIOS[yo].nombre)}</b>. ${mio.hechas.length} estudiadas, ${mio.fav.length} favoritas, ${Object.keys(mio.notas).length} con notas.</p><button class="btn pri" data-salir>Cerrar sesión</button><p class="nota-inf" style="margin:18px 0 0"><a href="https://github.com/vxniel/ING.SISTEMAS.VET/blob/main/CREDITOS.md" target="_blank" rel="noreferrer" style="color:inherit">Licencias</a></p></div>`);
+  hoja("Mi cuenta",`<div class="cuerpo"><p style="margin-top:0">Sesión de <b>${esc(USUARIOS[yo].nombre)}</b>. ${mio.hechas.length} estudiadas, ${mio.fav.length} favoritas, ${Object.keys(mio.notas).length} con notas.</p><button class="btn pri" data-salir>Cerrar sesión</button>${verCred()?` <a class="btn" href="#/creditos">Créditos</a>`:""}<p class="nota-inf" style="margin:18px 0 0"><a href="https://github.com/vxniel/ING.SISTEMAS.VET/blob/main/CREDITOS.md" target="_blank" rel="noreferrer" style="color:inherit">Licencias</a></p></div>`);
   $("[data-salir]",$("#hojaC")).onclick=salir;
 }
 
@@ -284,9 +286,10 @@ async function cargar(){
   for(const e of D.estructuras)E[e.id]=e;for(const p of D.patologias)P[p.id]=p;for(const s of D.sistemas)S[s.id]=s;for(const f of D.fuentes)F[f.id]=f;for(const s of D.especies)SP[s.id]=s;
   for(const s of D.sistemas){s.malla={};for(const e of delSis(s.id))for(const k of e.mallas)s.malla[k]=e}
   TX=j(conV("textos.json"));TX.catch(()=>{});
-  sec=se.crear({D,E,P,S,SP,NC,esc,ic,href,tarjE,tarjP,mio:()=>mio,guardar,json:u=>j(conV(u)),fichas,leyenda,colorEsp,chipEsp,secciones:(...x)=>asis._.secciones(...x),quizMapa:(...x)=>asis._.quizLocal(...x),callar:()=>Voz.callar(),decir:x=>{if(!Voz.decir(x,mio.vel||1))toast('Este navegador no tiene voz')}});
-  asis=Voz.crear({D,E,P,S,SP,esc,ic,href,V,sisEsp,enfocar,cambio,ponVista,restablecer,hoja,toast,lee,pon,quita,textos:async()=>{try{return await TX}catch{TX=j(conV("textos.json"));TX.catch(()=>{});return TX}},ctx:()=>ctx,usuario:()=>yo,sinLeer:()=>{sinLeer=Date.now()},leerFicha,mio:()=>mio,nombre:()=>USUARIOS[yo]?.nombre||"",alterna:(k,id)=>{mio[k]=mio[k].includes(id)?mio[k].filter(x=>x!==id):[...mio[k],id];guardar();marcarFicha?.();const L=$(".lado.izq .lista");if(L&&!$("input",L).value)conectarLista(L)},hablar:()=>mio?.hablar!==false,ponHablar:x=>{mio.hablar=x;guardar()},auto:()=>mio?.auto!==false,ponAuto:x=>{mio.auto=x;guardar();if(!x)Voz.callar();pintarUI()},vel:()=>mio?.vel||1,ponVel:x=>{mio.vel=x;guardar()}});
+  sec=se.crear({D,E,P,S,SP,NC,esc,ic,href,tarjE,tarjP,conceptos:()=>conceptos(),mio:()=>mio,guardar,json:u=>j(conV(u)),fichas,leyenda,colorEsp,chipEsp,secciones:(...x)=>asis._.secciones(...x),quizMapa:(...x)=>asis._.quizLocal(...x),callar:()=>Voz.callar(),decir:x=>{if(!Voz.decir(x,mio.vel||1))toast('Este navegador no tiene voz')}});
+  asis=Voz.crear({D,E,P,S,SP,esc,ic,href,V,sisEsp,enfocar,cambio,ponVista,restablecer,hoja,toast,lee,pon,quita,textos:async()=>{try{return await TX}catch{TX=j(conV("textos.json"));TX.catch(()=>{});return TX}},conceptos:()=>conceptos(),MAPAS,ctx:()=>ctx,usuario:()=>yo,sinLeer:()=>{sinLeer=Date.now()},leerFicha,mio:()=>mio,nombre:()=>USUARIOS[yo]?.nombre||"",alterna:(k,id)=>{mio[k]=mio[k].includes(id)?mio[k].filter(x=>x!==id):[...mio[k],id];guardar();marcarFicha?.();const L=$(".lado.izq .lista");if(L&&!$("input",L).value)conectarLista(L)},hablar:()=>mio?.hablar!==false,ponHablar:x=>{mio.hablar=x;guardar()},auto:()=>mio?.auto!==false,ponAuto:x=>{mio.auto=x;guardar();if(!x)Voz.callar();pintarUI()},vel:()=>mio?.vel||1,ponVel:x=>{mio.vel=x;guardar()}});
 }
+let CON=null;const conceptos=()=>CON??=fetch(conV("conceptos.json")).then(r=>{if(!r.ok)throw Error("conceptos "+r.status);return r.json()}).then(l=>l.map(([m,i,n,al,d,f])=>({m,i,n,al,d,f,h:`#/mapas/${m}?c=${i}`}))).catch(e=>{CON=null;throw e});
 /* ───────── Lectura en voz alta ───────── */
 async function leerFicha(e,todo){if(!Voz?.vozLista())return toast("Este navegador no tiene voz");Voz.decir(" ");const t=await texto(e.id);if(ctx&&!ctx.orbita&&ctx.est&&E[e.id]&&ctx.est!==e)return;if(todo){const z=$(".ficha")||$(".pat article"),d=$('.ficha [data-t="desc"]');if(d&&d.getAttribute("aria-selected")!=="true"){d.click();await new Promise(r=>setTimeout(r,60))}if(z&&Voz.leerDesde(z,null,false,mio?.vel||1))return}const l=t.k.map(x=>x+".").join(" ");Voz.decir(Voz.aTexto(`<p>${esc(e.t)}.</p>${e.nav?`<p>${esc(e.nav)}.</p>`:""}<p>${e.s}</p>${todo?t.h:l}`),mio?.vel||1)}
 const texto=async id=>{try{return (await TX)[id]}catch{TX=fetch(conV("textos.json")).then(r=>{if(!r.ok)throw 0;return r.json()});TX.catch(()=>{});return {k:[],h:"<p>No se pudo cargar el texto. Revisa tu conexión y vuelve a abrir la ficha.</p>"}}};
@@ -352,7 +355,7 @@ function conectarLista(r){
 const desliz=()=>`<label>Separar <input type="range" min="0" max="1" step=".02" data-sep aria-label="Separar piezas"><output data-osep></output></label>${ctx.solo?"":`<label>Atenuar el resto <input type="range" min=".1" max="1" step=".02" data-dim aria-label="Atenuar el resto"><output data-odim></output></label>`}`;
 const conDesliz=r=>{$("[data-sep]",r).oninput=e=>{V.separar=+e.target.value;cambio()};const d=$("[data-dim]",r);if(d)d.oninput=e=>{V.dim=+e.target.value;cambio()}};
 const escenaH=()=>`<section class="escena" aria-label="Modelo 3D"><div class="lienzo" id="lienzo"><div class="aviso" id="aviso"></div>
-  <div class="info">${ctx.solo?`<b>${esc(ctx.est.t)}</b><i lang="la">${esc(ctx.est.nav)}</i><br><a class="btn" href="${href(ctx.est.id)}">${ic("volver")}Volver a la ficha</a>`:`<b>${esc(SP[ctx.sis.esp].nombre)} · ${NC[ctx.sis.mat]}</b><span data-nv></span>`}</div>
+  <div class="info">${ctx.solo?`<b>${esc(ctx.est.t)}</b><i lang="la">${esc(ctx.est.nav)}</i><br><a class="btn" href="${href(ctx.est.id)}">${ic("volver")}Volver a la ficha</a>`:`<b>Anatomía 3D · ${esc(SP[ctx.sis.esp].nombre)} · ${NC[ctx.sis.mat]}</b><span data-nv></span>`}</div>
   <div class="rosa" role="group" aria-label="Orientación">${[["dorsal",50,16],["ventral",50,84],["cranial",14,50],["caudal",86,50],["lateral-left",39,50],["lateral-right",61,50]].map(([p,x,y])=>`<button data-v="${p}" title="${VISTAS[p][0]}" aria-label="${VISTAS[p][0]}" style="left:${x}%;top:${y}%${p.startsWith("lat")?";width:30px;height:30px;font-size:10px":""}">${VISTAS[p][1]}</button>`).join("")}</div>
   </div>
   <div class="ctrl"><select class="btn solo-m" data-sv aria-label="Vista"><option value="">Vista libre</option>${Object.entries(VISTAS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select>
@@ -389,7 +392,7 @@ function inicio(){
   const ini=()=>SP[mio.esp]?mio.esp:"dog",rec=E[mio.recientes[0]];ctx={sis:S[ini()+".skeletal"],est:null,orbita:true};
   $("#vista").innerHTML=`<main class="wrap"><section class="hero"><div><h1>Explora la anatomía animal pieza por pieza</h1><p>Modelos 3D de perro, gato, vaca y caballo. Toca un hueso, músculo u órgano para ver su nombre en latín, su descripción y las patologías que lo afectan.</p><div class="elige" role="radiogroup" aria-labelledby="eT"><span id="eT">¿Con quién quieres empezar?</span><div>${D.especies.map(e=>`<button class="btn" role="radio" data-esp="${e.id}">${esc(e.nombre)}</button>`).join("")}</div></div><div class="fila"><a class="btn pri" data-ini></a>${rec?`<a class="btn" href="${href(rec.id)}">Seguir con ${esc(rec.t)}</a>`:""}<button class="btn" data-b>${ic("buscar")}Buscar</button></div></div>
    <div class="lamina" id="lienzo"><div class="aviso" id="aviso"></div><div class="pie-lam"></div></div></section>
-   <h2 class="sec">Especies</h2><div class="grid">${D.especies.map(e=>{const a=avance(e.id);return `<div class="card esp" ${colorEsp([e.id])}><h3><a href="#/${e.id}">${esc(e.nombre)}</a></h3><i lang="la">${esc(e.latin)}</i><p>${a.t} estructuras · ${D.patologias.filter(p=>p.esp.includes(e.id)).length} patologías</p><div class="sis4">${sisEsp(e.id).reverse().map(s=>`<a href="${href(s.id)}"><span class="pt" style="background:${s.color}"></span>${NC[s.mat]}</a>`).join("")}</div><div class="barra"><span style="width:${a.h/a.t*100}%"></span></div><p>${a.h} de ${a.t} estudiadas</p></div>`}).join("")}</div>${pieLegal}</main>`;
+   <h2 class="sec">Mapas 3D</h2><div class="grid">${Object.entries(MAPAS).map(([k,x])=>`<a class="card" href="#/mapas/${k}"><h3>${x.n}</h3><p>${x.d}</p></a>`).join("")}</div><h2 class="sec">Anatomía 3D por especie</h2><div class="grid">${D.especies.map(e=>{const a=avance(e.id);return `<div class="card esp" ${colorEsp([e.id])}><h3><a href="#/${e.id}">${esc(e.nombre)}</a></h3><i lang="la">${esc(e.latin)}</i><p>${a.t} estructuras · ${D.patologias.filter(p=>p.esp.includes(e.id)).length} patologías</p><div class="sis4">${sisEsp(e.id).reverse().map(s=>`<a href="${href(s.id)}"><span class="pt" style="background:${s.color}"></span>${NC[s.mat]}</a>`).join("")}</div><div class="barra"><span style="width:${a.h/a.t*100}%"></span></div><p>${a.h} de ${a.t} estudiadas</p></div>`}).join("")}</div>${pieLegal}</main>`;
   $("[data-b]").onclick=abrirBuscar;
   const pinta=()=>{const e=SP[ini()];$$("[data-esp]").forEach(b=>{b.style.setProperty("--b",CESP[b.dataset.esp]);const x=b.dataset.esp===e.id;b.classList.toggle("on",x);b.setAttribute("aria-checked",x)});$("[data-ini]").textContent="Empezar con "+(e.id==="cow"?"la ":"el ")+e.nombre.toLowerCase();$("[data-ini]").href="#/"+e.id+"/skeletal";$(".pie-lam").innerHTML=`<i lang="la">${esc(e.latin)}</i>, esqueleto. Toca un hueso para abrir su ficha.`};
   $$("[data-esp]").forEach(b=>b.onclick=()=>{mio.esp=b.dataset.esp;guardar();ctx={sis:S[mio.esp+".skeletal"],est:null,orbita:true};pinta();mostrar()});
@@ -434,6 +437,18 @@ async function patologia(p){ctx=null;
   $("#vista").innerHTML=`<main class="wrap pat"><article><div class="migas"><a href="#/patologias">Patologías</a></div><h1>${esc(p.t)}</h1><p>${p.s}</p><div class="fila"><span class="chip o">${CAT[p.cat]}</span>${chipEsp(p.esp)}${rev(p.rev)}</div><div class="fila" style="margin-top:12px"><button class="btn" data-oir>${ic("voz")}Escuchar todo</button><button class="btn" data-preg>${ic("chat")}Preguntar</button></div><div data-k></div><div class="texto" data-h><p class="nota-inf">Cargando…</p></div>${refs(p.refs)}${pieLegal}</article><aside><h2 class="tit">Estructuras afectadas</h2><div class="items">${p.est.map(i=>E[i]).filter(Boolean).map(tarjE).join("")}</div><h2 class="tit" style="margin-top:26px">Imágenes</h2>${fotos(p.med)}</aside></main>`;
   $("[data-oir]").onclick=()=>leerFicha(p,true);$("[data-preg]").onclick=()=>asis.mostrar(true);const h=$("[data-h].texto"),k=$("[data-k]"),t=await texto(p.id);h.innerHTML=t.h;Voz.parlantes(h.parentElement,ic,()=>mio.vel||1);k.innerHTML=esencial(t.k)}
 let fEsp="",fCat="";
+// Mapas 3D: cada sección con su nombre. Los mapas de estudio corren en su propia página dentro de la app.
+const MAPAS={bioquimica:{n:"Bioquímica 3D",d:"El metabolismo en el cuerpo del perro y dentro de la célula: glucólisis, Krebs, β-oxidación, urea y más.",s:[["start","Ruta de estudio","16 etapas en orden, con lo que debes dominar"],["cuerpo","Cuerpo 3D","Qué órganos participan en cada metabolismo"],["celula","Célula 3D","Rutas, enzimas y metabolitos paso a paso"],["conceptos","Conceptos","305 fichas con definición, función y relaciones"],["nota","Calculadora","Tu nota de presentación y lo que necesitas"]]},
+ canino:{n:"Anatomía canina 3D",d:"Mapa guiado del perro para estudiar los certámenes, con conceptos enlazados.",s:[["start","Ruta de estudio","14 etapas en orden, con lo que debes dominar"],["skeletal","Huesos 3D","Huesos numerados y puntos de referencia"],["muscular","Músculos 3D","Origen, inserción, acción e inervación"],["visceral","Órganos 3D","Digestivo, respiratorio, circulatorio y urogenital"],["conceptos","Conceptos","527 fichas enlazadas entre sí"],["galeria","Galería de huesos","Cada hueso por sus seis vistas"]]}};
+const tarjMapa=(id,[t,n,d])=>`<a class="card" href="#/mapas/${id}?t=${t}"><h3>${n}</h3><p>${d}</p></a>`;
+window.__app={decir:x=>Voz?.decir(x,mio?.vel||1),callar:()=>Voz?.callar(),auto:()=>!!mio&&mio.auto!==false};
+function mapas(id,q){
+  const m=MAPAS[id],V=$("#vista");
+  if(m){const h=new URLSearchParams();for(const k of ["t","c"])if(/^\w+$/.test(q.get(k)||""))h.set(k,q.get(k));const f=$("#marco");
+    if(f?.dataset.m===id&&!ctx)f.contentWindow.location.hash=h;
+    else{ctx=null;V.innerHTML=`<main class="mapa"><iframe id="marco" data-m="${id}" title="${m.n}" allow="autoplay" src="${id}.html?u=${yo}&v=${VERSION}#${h}"></iframe></main>`}
+    return m.n}
+  ctx=null;V.innerHTML=`<main class="wrap"><h1 class="tp">Mapas 3D</h1><p class="nota-inf">Elige qué quieres explorar.</p><h2 class="sec">Anatomía 3D por especie</h2><p class="nota-inf">Piel, músculos, órganos y huesos de cuatro animales.</p><div class="grid">${D.especies.map(e=>`<a class="card esp" ${colorEsp([e.id])} href="#/${e.id}/skeletal"><h3>${esc(e.nombre)}</h3><p>${avance(e.id).t} estructuras</p></a>`).join("")}</div>${Object.entries(MAPAS).map(([k,x])=>`<h2 class="sec">${x.n}</h2><p class="nota-inf">${x.d}</p><div class="grid">${x.s.map(s=>tarjMapa(k,s)).join("")}</div>`).join("")}${pieLegal}</main>`;return "Mapas 3D"}
 function patologias(){ctx=null;$("#vista").innerHTML=`<main class="wrap"><h1 style="font-size:30px;font-weight:800">Patologías</h1>${leyenda()}<div class="fila" style="margin:16px 0"><select class="btn" data-e aria-label="Especie"><option value="">Todas las especies</option>${D.especies.map(e=>`<option value="${e.id}">${esc(e.nombre)}</option>`).join("")}</select><select class="btn" data-c aria-label="Tipo"><option value="">Todos los tipos</option>${Object.entries(CAT).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select><span class="nota-inf" data-n></span></div><div class="grid" data-g></div>${pieLegal}</main>`;
   const e=$("[data-e]"),c=$("[data-c]"),p=()=>{fEsp=e.value;fCat=c.value;const l=D.patologias.filter(x=>(!fEsp||x.esp.includes(fEsp))&&(!fCat||x.cat===fCat)).sort((a,b)=>a.t.localeCompare(b.t,"es"));$("[data-n]").textContent=l.length+(l.length===1?" patología":" patologías");$("[data-g]").innerHTML=l.map(tarjP).join("")};e.value=fEsp;c.value=fCat;e.onchange=c.onchange=p;p()}
 function miEstudio(){ctx=null;const b=(t,ids,v)=>`<h2 class="sec">${t}</h2>${ids.length?`<div class="grid">${ids.map(i=>E[i]).filter(Boolean).map(tarjE).join("")}</div>`:`<p class="nota-inf">${v}</p>`}`;
@@ -442,12 +457,12 @@ function creditos(){ctx=null;const us=new Set([...D.sistemas.map(s=>s.fuente),..
   $("#vista").innerHTML=`<main class="wrap"><h1 style="font-size:30px;font-weight:800">Créditos y licencias</h1><div class="texto" style="max-width:70ch;margin-top:14px"><p>Esta app es una reconstrucción de <a href="https://github.com/Ketbome/vet-atlas" target="_blank" rel="noreferrer">Vet Atlas</a>, de Ketbome y colaboradores. No es el sitio oficial. Se cambió la interfaz y se agregaron usuarios, notas, favoritos y avance.</p><ul><li>Código original: licencia MIT.</li><li>Textos de anatomía y patologías: <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. Se convirtieron a otro formato sin cambiar su contenido.</li><li>Modelos e imágenes: cada uno con su licencia. Algunos huesos del perro son CC BY-NC, así que esta app no puede usarse con fines comerciales.</li></ul></div><h2 class="sec">Modelos 3D e imágenes</h2><div class="items">${D.fuentes.filter(f=>us.has(f.id)).map(f=>`<div class="card"><a href="${esc(f.url)}" target="_blank" rel="noreferrer">${esc(f.name)}</a><p>${esc(f.license)}</p></div>`).join("")}</div></main>`}
 function ruta(){
   if(!yo||!D)return;if(Date.now()-sinLeer>1500)Voz.callar();const [p,qs]=(location.hash.slice(1)||"/").split("?"),r=p.split("/").filter(Boolean),q=new URLSearchParams(qs||"");
-  $$("dialog[open]").forEach(d=>d.close());const nav="#/"+({patologia:"patologias"}[r[0]]||r[0]||"");$$("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")===nav));
+  $$("dialog[open]").forEach(d=>d.close());const nav="#/"+({patologia:"patologias","3d":"mapas"}[r[0]]||(SP[r[0]]?"mapas":r[0])||"");$$("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")===nav));
   const era=!!ctx&&!ctx.orbita&&!!$(".atlas");
   const e3=r[0]==="3d"&&E[r.slice(1).join(".")],e=E[r.join(".")],s=S[r.slice(0,2).join(".")];let t="";
   
   if(!r.length||(r[0]==="creditos"&&!verCred()))inicio();else if(e3){pieza(e3,q);t=e3.t}else if(r[0]==="patologia"&&P[r[1]]){patologia(P[r[1]]);t=P[r[1]].t}
-  else if(r[0]==="patologias"){patologias();t="Patologías"}else if(r[0]==="reforzar"){ctx=null;sec.reforzar(r[1]);t="Reforzamiento"}else if(r[0]==="buscador"){ctx=null;sec.buscador(q.get("q"));t="Buscador"}else if(r[0]==="mio"){miEstudio();t="Mi estudio"}else if(r[0]==="creditos"&&verCred()){creditos();t="Créditos"}
+  else if(r[0]==="patologias"){patologias();t="Patologías"}else if(r[0]==="mapas"){t=mapas(r[1],q)}else if(r[0]==="reforzar"){ctx=null;sec.reforzar(r[1]);t="Reforzamiento"}else if(r[0]==="buscador"){ctx=null;sec.buscador(q.get("q"));t="Buscador"}else if(r[0]==="mio"){miEstudio();t="Mi estudio"}else if(r[0]==="creditos"&&verCred()){creditos();t="Créditos"}
   else if(r.length===3&&e){atlas(s,e,q);t=e.t}else if(r.length===2&&s){atlas(s,null,q);t=s.nombre+", "+SP[s.esp].nombre}else if(r.length===1&&SP[r[0]]){especie(r[0]);t=SP[r[0]].nombre}
   else{ctx=null;$("#vista").innerHTML=`<main class="wrap"><h1>No encontramos esa página</h1><p>Puede que la estructura haya cambiado de nombre.</p><a class="btn pri" href="#/">Volver al inicio</a></main>`}
   document.title=(t?t+" · ":"")+"Mapa Clickeable General";if(!(era&&$(".atlas")))scrollTo(0,0);asis?.rapidas()}

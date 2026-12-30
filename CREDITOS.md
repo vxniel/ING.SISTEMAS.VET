@@ -326,3 +326,9 @@ Reconstrucción de [Vet Atlas](https://github.com/Ketbome/vet-atlas), de Ketbome
 - [Radiografía abdominal lateral de una perra bichón frisé adulta con un gran cálculo de estruvita en la vejiga.](https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Side_view_x-ray_of_large_struvite_stone_in_bladder_of_adult_female_bichon_frise.jpg/1280px-Side_view_x-ray_of_large_struvite_stone_in_bladder_of_adult_female_bichon_frise.jpg) Autor: DrewHeath, via Wikimedia Commons. Licencia: CC0.
 - [Diafragma de perro diafanizado con la técnica de Spalteholz.](https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/Dog_diaphragm.jpg/1280px-Dog_diaphragm.jpg) Autor: Museum of Veterinary Anatomy FMVZ USP / Wagner Souza e Silva, via Wikimedia Commons. Licencia: CC BY-SA 4.0.
 - [Esquema lateral del tórax del perro que muestra la línea de inserción del diafragma sobre las costillas.](https://upload.wikimedia.org/wikipedia/commons/8/88/Thorax-withdiaphragm-dog.png) Autor: Uwe Gille, via Wikimedia Commons. Licencia: CC BY-SA 3.0.
+
+## Mapas Bioquímica 3D y Anatomía canina 3D
+
+- `bioquimica.html` y `canino.html` usan los modelos `modelo-dog-*.glb` y, en el mapa canino, fichas adaptadas de vet-atlas, con las mismas fuentes y licencias indicadas en este documento y en `LICENSE-CONTENT.md`. Cambios: textos resumidos y enlazados, colores y transparencias nuevos.
+- `mapas3d.js` incluye three.js (MIT, © three.js authors) y meshoptimizer (MIT, © Arseny Kapoulkine).
+- No incluyen láminas ni textos de clases: solo el nombre de la clase y el número de página.

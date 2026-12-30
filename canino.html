@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Anatomía canina 3D</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#0b0e1a;--p:#151a2c;--p2:#1b2138;--tx:#f5f6fa;--mu:#8f99b7;--ac:#ff8c1a;--bone:#f0e6d2;--mus:#e0796d;--org:#e39b91;--ln:#232a42;--lk:#a78bfa;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+#tabs{position:sticky;top:0;z-index:30;display:flex;gap:2px;background:#0d0f13;border-bottom:1px solid var(--ln);overflow-x:auto;padding:0 4px;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:1 0 auto;background:none;border:0;padding:12px 12px;color:var(--mu);font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+#tabs button.on{color:var(--ac);border-color:var(--ac)}
+.sec{display:none;max-width:980px;margin:0 auto}.sec.on{display:block}
+h1{font-size:20px;margin:14px 14px 2px}h2{font-size:17px;margin:14px 0 6px}h3{font-size:15px;margin:12px 0 4px;color:var(--ac)}
+.sub{margin:0 14px 10px;color:var(--mu);font-size:13px}
+a.cx{color:var(--lk);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;cursor:pointer}
+a.cx:hover{text-decoration-style:solid}
+.chip{display:inline-block;margin:2px 3px 2px 0;padding:4px 10px;border-radius:99px;background:var(--p2);border:1px solid var(--ln);font-size:13px;color:var(--tx);cursor:pointer}
+.chip.on{background:var(--ac);color:#1a1200;border-color:var(--ac)}
+.btn{background:var(--ac);color:#1a1200;border:0;border-radius:10px;padding:9px 14px;font-weight:700}
+.btn.g{background:var(--p2);color:var(--tx);border:1px solid var(--ln)}
+/* 3D */
+#viewer{position:sticky;top:47px;z-index:20;height:46vh;min-height:260px;background:radial-gradient(circle at 50% 40%,#2a2f3a,#14161b);border-bottom:1px solid var(--ln)}
+#cv{width:100%;height:100%;display:block;touch-action:none}
+#vtools{position:absolute;left:6px;right:6px;bottom:6px;display:flex;gap:4px;flex-wrap:wrap}
+#vtools button{background:#000a;border:1px solid #fff2;border-radius:8px;padding:4px 9px;font-size:12px}
+#vtools button.on{background:var(--ac);color:#1a1200}
+#vlab{position:absolute;left:8px;top:6px;font-size:12px;color:var(--mu);pointer-events:none;text-shadow:0 1px 2px #000}
+#vload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#13151acc;font-weight:600}
+#grpbar{margin:8px 12px;padding:8px 10px;background:var(--p);border:1px solid var(--ac);border-radius:10px;font-size:13px}
+#card{margin:10px 12px;background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:12px 14px}
+#card h2{margin:0;font-size:19px}#card .nav{color:var(--mu);font-style:italic;font-size:13px}
+#card details{border-top:1px solid var(--ln);padding:6px 0}#card summary{font-weight:700;cursor:pointer;color:var(--ac)}
+#card ul{padding-left:20px;margin:4px 0}#card p{margin:5px 0}
+.kp{background:var(--p2);border-radius:10px;padding:6px 10px;margin:8px 0}
+.kp li{margin:3px 0}
+#xbtn{float:right;background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:2px 9px}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
+.thumbs figure{margin:0;flex:0 0 150px;cursor:pointer}
+.thumbs img{width:150px;height:105px;object-fit:cover;object-position:top;border-radius:8px;border:1px solid var(--ln);background:#fff}
+.thumbs figcaption{font-size:11px;color:var(--mu)}
+#lbar{margin:8px 12px}
+#q{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--p);color:var(--tx);font:inherit}
+#list{margin:6px 12px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+#list button{text-align:left;background:var(--p);border:1px solid var(--ln);border-radius:10px;padding:8px 10px}
+#list button small{display:block;color:var(--mu);font-size:11px;font-style:italic}
+#list button.on{border-color:var(--ac);background:#2a2338}
+/* conceptos */
+#cq{margin:8px 12px;width:calc(100% - 24px);padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--p);color:var(--tx);font:inherit}
+#cg,#cl{margin:4px 12px}
+.cgrp{margin:12px 0 4px;color:var(--ac);font-weight:700;font-size:14px}
+/* sheet */
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:80vh;overflow:auto;background:var(--p);border-top:2px solid var(--ac);border-radius:18px 18px 0 0;z-index:60;padding:12px 16px 24px;transform:translateY(105%);transition:transform .22s;box-shadow:0 -8px 30px #000a}
+#sheet.on{transform:none}
+#sheet .top{display:flex;gap:8px;align-items:center}
+#sheet h2{margin:0;flex:1;font-size:20px}
+#sheet .grp{font-size:12px;color:var(--mu)}
+#sheet .lbl{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ac);margin:12px 0 3px}
+#sheet p{margin:2px 0}
+.round{background:var(--p2);border:1px solid var(--ln);border-radius:50%;width:34px;height:34px}
+#scrim{position:fixed;inset:0;background:#0006;z-index:55;display:none}#scrim.on{display:block}
+#lb{position:fixed;inset:0;background:#000e;z-index:90;display:none;flex-direction:column}
+#lb.on{display:flex}#lb .bar{display:flex;justify-content:space-between;padding:10px 14px;color:#ddd;font-size:13px;gap:10px}
+#lb .im{flex:1;overflow:auto;text-align:center}#lb img{max-width:none;width:150%;background:#fff}
+@media(min-width:700px){#lb img{width:100%;max-width:1100px}}
+/* timeline */
+#prog{margin:6px 14px;height:8px;background:var(--p2);border-radius:9px;overflow:hidden}#progf{height:100%;background:var(--ac);width:0}
+#rail{position:relative;height:46px;margin:6px 26px 0;touch-action:none;user-select:none}
+#rail:before{content:"";position:absolute;left:0;right:0;top:21px;height:4px;background:var(--ln);border-radius:4px}
+#railf{position:absolute;left:0;top:21px;height:4px;background:var(--ac);border-radius:4px;width:0}
+.tick{position:absolute;top:14px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--p2);border:2px solid var(--ln);padding:0;font-size:9px;color:var(--mu)}
+.tick.done{background:#3d7a4b;border-color:#5dbb70;color:#fff}
+#thumb{z-index:5;position:absolute;top:6px;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:var(--ac);color:#1a1200;display:flex;align-items:center;justify-content:center;font-weight:800;cursor:grab;box-shadow:0 2px 10px #000a;touch-action:none}
+#strip{display:flex;gap:10px;overflow-x:auto;padding:10px 14px;cursor:grab;scrollbar-width:thin}
+#strip.drag{cursor:grabbing;user-select:none}
+.node{flex:0 0 150px;background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:10px;text-align:left}
+.node.on{border-color:var(--ac);background:#2a2338}
+.node .n{font-size:11px;color:var(--mu)}.node .ic{font-size:24px}.node b{display:block;font-size:13px;line-height:1.25}
+.node.done:after{content:"✓ lista";color:#7fd18f;font-size:11px}
+#sd{margin:4px 12px 30px;background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:12px 14px}
+#sd h2{margin:0}
+.ck{display:flex;gap:8px;margin:5px 0;align-items:flex-start}
+.ck input{margin-top:5px;width:18px;height:18px;accent-color:var(--ac);flex:none}
+.tip{background:#2a2a1c;border-left:3px solid var(--ac);padding:8px 10px;border-radius:6px;margin:10px 0;font-size:14px}
+.files li{font-size:13px;color:var(--mu)}
+#pins{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pin{position:absolute;min-width:20px;height:20px;padding:0 5px;margin:-10px 0 0 -10px;border-radius:10px;background:var(--ac);color:#1a1200;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #1a1200;pointer-events:auto;cursor:pointer;box-shadow:0 1px 6px #000a}
+.pin.f{background:#fff;outline:2px solid var(--ac)}
+.nb{display:inline-block;min-width:18px;padding:0 5px;margin-right:6px;border-radius:9px;background:var(--ac);color:#1a1200;font-size:11px;font-weight:800;text-align:center;font-style:normal}
+.pl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:10px 0}.pl figure{margin:0;background:var(--p2);border:1px solid var(--ln);border-radius:12px;padding:8px}.pl svg{width:100%;height:auto;display:block}.pl figcaption{font-size:12px;color:var(--mu);margin-top:4px}.pl text{fill:var(--tx);font-size:10px}.pl .b{fill:#3a3f4b;stroke:var(--mu);stroke-width:1.5}.pl .m{stroke:var(--ac);stroke-width:2;stroke-dasharray:5 3}.pl .t{stroke:#7cc4ff;stroke-width:2;stroke-dasharray:5 3}.pl .d{stroke:#7fd18f;stroke-width:2;stroke-dasharray:5 3}
+#gg{margin:4px 12px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#gg figure{margin:0;background:var(--p);border:1px solid var(--ln);border-radius:10px;padding:6px;cursor:pointer}
+#gg img{width:100%;height:100px;object-fit:cover;object-position:top;border-radius:6px;background:#fff;display:block}
+#gg figcaption{font-size:12px;margin-top:4px}#gg figcaption small{display:block;color:var(--mu);font-size:11px}
+#gv{position:fixed;inset:0;z-index:95;background:#000f;display:none;flex-direction:column}#gv.on{display:flex}
+#gv .gb{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px}
+#gv .gh{flex:1;display:flex;flex-direction:column;min-height:0}
+#gv .gp{flex:1;display:flex;flex-direction:column;min-height:0;border-top:1px solid var(--ln)}
+#gv .gim{flex:1;min-height:0;position:relative;overflow:auto;text-align:center;background:#111}
+#gv .gim img{max-width:100%;max-height:100%;object-fit:contain;background:#fff}
+#gvs{background:radial-gradient(circle at 50% 40%,#2a2f3a,#14161b)!important;width:100%;height:100%}
+#gv .gl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mu);pointer-events:none}
+#gv .gn{display:flex;gap:6px;align-items:center;justify-content:center;padding:6px;font-size:12px}
+@media(min-width:800px){#gv .gh{flex-direction:row}#gv .gp{border-top:0;border-left:1px solid var(--ln)}}
+#edbar{position:fixed;left:10px;bottom:10px;z-index:66;display:flex;gap:6px}
+#edbar button{background:var(--p);border:1px solid var(--ac);border-radius:99px;padding:8px 14px;font-weight:700;box-shadow:0 2px 10px #000a}
+#edbar button.on{background:var(--ac);color:#1a1200}
+#edl{position:fixed;inset:0;z-index:64;pointer-events:none}
+.edh{position:absolute;width:30px;height:30px;border-radius:50%;background:var(--ac);color:#1a1200;border:2px solid #1a1200;display:flex;align-items:center;justify-content:center;font-weight:800;pointer-events:auto;touch-action:none;cursor:grab;box-shadow:0 2px 8px #000a}
+.edh.rs{cursor:nwse-resize;background:var(--lk)}
+body.ed .mv{outline:2px dashed var(--ac);outline-offset:-2px}
+body.ed .mv:not(#viewer){position:relative}
+.mv.sized:not(#viewer){overflow:auto}
+footer{margin:26px 14px 40px;color:var(--mu);font-size:12px;border-top:1px solid var(--ln);padding-top:10px}
+footer a{color:var(--lk)}
+
+#tabs{background:#0b0e1a}#tabs button{font-size:13px}
+footer{padding-bottom:20px}.oir{margin:8px 0;border-color:var(--ac);color:var(--ac)}
+#viewer{top:45px;background:radial-gradient(circle at 50% 40%,#1d2440,#0b0e1a)}
+.tick.done{color:#fff}
+:focus-visible{outline:2px solid var(--lk);outline-offset:2px}
+#gg img{background:#10152a;min-height:90px;object-fit:contain}
+</style>
+</head>
+<body>
+<nav id="tabs">
+<button data-t="start" class="on">🧭 Ruta de estudio</button>
+<button data-t="skeletal">🦴 Huesos 3D</button>
+<button data-t="muscular">💪 Músculos 3D</button>
+<button data-t="visceral">🫀 Órganos 3D</button>
+<button data-t="conceptos">📚 Conceptos</button>
+<button data-t="galeria">🖼️ Galería</button>
+</nav>
+
+<section id="s-start" class="sec on">
+<h1>Ruta de estudio</h1>
+<p class="sub">Orden sugerido según el material que te mandó la U. Arrastra la línea de tiempo (o la bolita) para moverte entre etapas.</p>
+<div id="prog"><div id="progf"></div></div>
+<p class="sub" id="progt"></p>
+<div id="rail"><div id="railf"></div><div id="thumb">1</div></div>
+<div id="strip"></div>
+<div id="sd"></div>
+</section>
+
+<section id="s-3d" class="sec">
+<h1 id="mapT">Huesos 3D</h1>
+<div id="viewer"><canvas id="cv"></canvas><div id="pins"></div><div id="vlab"></div><div id="vtools"></div><div id="vload">Cargando modelo 3D…</div></div>
+<div id="grpbar" hidden></div>
+<div id="card" hidden></div>
+<div id="lbar"><input id="q" type="search" placeholder="Buscar estructura…" autocomplete="off"><div id="regs" style="margin-top:6px"></div></div>
+<div id="list"></div>
+</section>
+
+<section id="s-conceptos" class="sec">
+<h1>Conceptos</h1>
+<p class="sub">Todo concepto subrayado en el atlas abre aquí su ficha: definición, ubicación, relaciones, funciones y dónde se menciona.</p>
+<input id="cq" type="search" placeholder="Buscar concepto…" autocomplete="off">
+<div id="cg"></div><div id="cl"></div>
+</section>
+
+<section id="s-galeria" class="sec">
+<h1>Galería de huesos</h1>
+<p class="sub">Cada hueso en 3D. Toca uno para verlo por la izquierda, derecha, dorsal, ventral, craneal y caudal.</p>
+<input id="gq" type="search" placeholder="Buscar hueso…" autocomplete="off" style="margin:8px 12px;width:calc(100% - 24px);padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--p);color:var(--tx);font:inherit">
+<div id="gr" style="margin:4px 12px"></div>
+<div id="gg"></div>
+</section>
+
+<div id="gv"><div class="gb"><b id="gvt"></b><span><button class="btn g" id="gv3">Abrir en 3D</button> <button class="btn g" id="gvx">Cerrar ✕</button></span></div><div class="gh"><div class="gp"><div class="gim"><img id="gvs" alt=""><div id="gvl" class="gl">Generando imagen 3D…</div></div><div class="gn" id="gvv" style="flex-wrap:wrap"></div></div></div></div>
+
+<footer>Material de estudio. Verifica siempre con tus apuntes y con tu docente. No reemplaza la consulta veterinaria.</footer>
+
+<div id="edbar"><button id="edtog">✥ Editar diseño</button><button id="edrst" hidden>Restablecer</button></div><div id="edl"></div>
+<div id="scrim"></div>
+<div id="sheet"></div>
+<div id="lb"><div class="bar"><span id="lbt"></span><button class="btn g" id="lbx">Cerrar ✕</button></div><div class="im"><img id="lbi" alt=""></div></div>
+
+<script type="module">
+import {THREE,OrbitControls,GLTFLoader,MeshoptDecoder} from './mapas3d.js';
+const MAPA='canino';
+
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const inl=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>');
+function md(b){let o=[],ul=false;for(const ln of b.trim().split('\n')){const m=ln.match(/^\s*[-*] (.*)/);if(m){if(!ul){o.push('<ul>');ul=true}o.push('<li>'+inl(m[1])+'</li>');continue}if(ul){o.push('</ul>');ul=false}if(ln.trim())o.push('<p>'+inl(ln.trim())+'</p>')}if(ul)o.push('</ul>');return o.join('')}
+const USU=new URLSearchParams(location.search).get('u')||'';
+const store={get(k){try{return localStorage.getItem('atlasvet:'+USU+':'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('atlasvet:'+USU+':'+k,v)}catch(e){}}};
+const nrm=s=>{let o='';for(let i=0;i<s.length;i++){const d=s[i].normalize('NFD')[0];o+=/[a-zA-Z0-9]/.test(d)?d.toLowerCase():' '}return o};
+const nz=s=>nrm(s).replace(/\s+/g,' ').trim();
+
+const D=await (await fetch('canino.json?v='+(new URLSearchParams(location.search).get('v')||''))).json();
+const {S,C,ST,L}=D;
+const KEY=s=>s.sys+'.'+s.id;
+const NUM={};{const cn={};S.forEach(s=>{cn[s.sys]=(cn[s.sys]||0)+1;NUM[s.sys+'.'+s.id]=cn[s.sys]})}
+const SK={};S.forEach((s,i)=>SK[KEY(s)]=i);
+const est2c={};C.forEach(c=>{if(c.k==='est')est2c[c.s[0]]=c.i});
+const refsOf={};C.forEach(c=>{if(c.k==='ref'&&c.ps!=null)(refsOf[c.ps]=refsOf[c.ps]||[]).push(c.i)});
+const SYSTAB={skeletal:'Huesos',muscular:'Músculos',visceral:'Órganos'};
+const SYSNAME={skeletal:'Huesos',muscular:'Músculos',visceral:'Órganos'};
+const REG={'pelvic-limb':'Miembro pélvico','thoracic-limb':'Miembro torácico','axial':'Esqueleto axial','visceral':'Esqueleto visceral','trunk':'Tronco','head':'Cabeza','neck':'Cuello','digestive':'Digestivo','cardiovascular':'Cardiovascular','urinary':'Urinario','respiratory':'Respiratorio','endocrine-lymphatic':'Endocrino y linfático','nervous':'Nervioso','genital':'Genital'};
+
+/* ---------- Autolink ---------- */
+const STOP=new Set(['lateral','medial','caudal','craneal','dorsal','ventral','proximal','distal','accion','origen','insercion','inervacion','anatomia','palmar','plantar','rostral','axial']);
+const TT=new Map();
+C.forEach(c=>{for(const t of [c.n,...c.al]){const z=nz(t);if(z.length>=4&&!TT.has(z))TT.set(z,c.i)}});
+const alts=[...TT.keys()].sort((a,b)=>b.length-a.length).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+const RX=new RegExp('(?<![a-z0-9])('+alts.join('|')+')(?:es|s)?(?![a-z0-9])','g');
+function autolink(root,o={}){
+  const ex=o.exclude||new Set(),seen=new WeakMap(),ws=[],gen=!!o.noGeneric;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){
+    if(n.nodeValue.trim().length<4)return NodeFilter.FILTER_REJECT;
+    for(let p=n.parentNode;p&&p!==root.parentNode;p=p.parentNode){if(p.nodeType===1&&(/^(A|BUTTON|INPUT|SCRIPT|STYLE|SUMMARY|H1|H2)$/.test(p.tagName)||p.classList.contains('nl')))return NodeFilter.FILTER_REJECT}
+    return NodeFilter.FILTER_ACCEPT}});
+  while(w.nextNode())ws.push(w.currentNode);
+  for(const n of ws){
+    const t=n.nodeValue,z=nrm(t);let m,last=0,frag=null;RX.lastIndex=0;
+    const blk=n.parentElement.closest('.blk')||root;let set=seen.get(blk);if(!set){set=new Set();seen.set(blk,set)}
+    while((m=RX.exec(z))){
+      const key=m[1],ci=TT.get(key);
+      if(ci==null||ex.has(ci)||set.has(ci)||(gen&&STOP.has(key)))continue;
+      set.add(ci);frag=frag||document.createDocumentFragment();
+      frag.append(t.slice(last,m.index));
+      const a=document.createElement('a');a.className='cx';a.dataset.c=ci;a.textContent=t.slice(m.index,m.index+m[0].length);frag.append(a);last=m.index+m[0].length;
+    }
+    if(frag){frag.append(t.slice(last));n.replaceWith(frag)}
+  }
+}
+document.addEventListener('click',e=>{const a=e.target.closest('a.cx');if(a){e.preventDefault();openConcept(+a.dataset.c,true)}});
+
+/* ---------- Hoja de concepto ---------- */
+const sheet=$('#sheet'),scrim=$('#scrim');let stack=[];
+function closeSheet(){sheet.classList.remove('on');scrim.classList.remove('on');stack=[]}
+scrim.onclick=closeSheet;
+function openConcept(i,push){
+  if(push)stack.push(i);else stack=[i];
+  const c=C[i];let h='<div class="top">';
+  if(stack.length>1)h+='<button class="round" id="sback" aria-label="Atrás">←</button>';
+  h+=`<h2>${esc(c.n)}</h2><button class="round" id="sx" aria-label="Cerrar">✕</button></div><div class="grp">${esc(c.g)}${c.al.length?' · '+esc(c.al.slice(0,3).join(' · ')):''}</div>`;
+  const sec=(l,b,cls)=>b?`<div class="lbl">${l}</div><div class="blk ${cls||''}">${b}</div>`:'';
+  h+=sec('Definición','<p>'+esc(c.d)+'</p>');
+  h+=sec('Ubicación','<p>'+esc(c.u)+'</p>');
+  if(c.r.length)h+=`<div class="lbl">Relaciones</div><div>${c.r.map(j=>`<span class="chip" data-c="${j}">${esc(C[j].n)}</span>`).join('')}</div>`;
+  h+=sec('Funciones','<p>'+esc(c.f||'—')+'</p>');
+  const st=c.s;
+  if(st.length)h+=`<div class="lbl">Ver en 3D</div><div>${st.slice(0,8).map(k=>`<button class="chip" data-s="${k}">🧊 ${esc(S[SK[k]].title)}</button>`).join('')}</div>`;
+  if(c.bl.length)h+=`<div class="lbl">Mencionado en el atlas</div><div>${c.bl.map(j=>`<button class="chip" data-s="${KEY(S[j])}">${esc(S[j].title)}</button>`).join('')}</div>`;
+  if(c.mm.length){h+='<div class="lbl">Dónde está en tus clases</div>';
+    h+=c.mm.map(([k,p,sn,im])=>`<div style="margin:6px 0;display:flex;gap:8px"><div style="font-size:13px"><b>${esc(L[k]||k)}</b> · pág. ${p}</div></div>`).join('')}
+  else h+=`<div class="lbl">Dónde está en tus clases</div><p style="color:var(--mu);font-size:13px">Sin una clase asociada.</p>`;
+  sheet.innerHTML=h;
+  autolink(sheet,{exclude:new Set([i])});
+  sheet.classList.add('on');scrim.classList.add('on');sheet.scrollTop=0;
+}
+sheet.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.id==='sx')return closeSheet();
+  if(t.id==='sback'){stack.pop();return openConcept(stack[stack.length-1],false)}
+  const ch=t.closest('[data-c].chip');if(ch)return openConcept(+ch.dataset.c,true);
+  const sb=t.closest('[data-s]');if(sb){closeSheet();showStructures([sb.dataset.s]);return}
+  const pg=t.closest('[data-pg]');if(pg)openLB(pg.dataset.pg);
+});
+function openLB(){}
+$('#lbx').onclick=()=>$('#lb').classList.remove('on');
+
+/* ---------- Pestañas ---------- */
+let tab='start';
+function goTab(t){
+  tab=t;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  const is3=SYSNAME[t]!==undefined;
+  $('#s-start').classList.toggle('on',t==='start');
+  $('#s-3d').classList.toggle('on',is3);
+  $('#s-conceptos').classList.toggle('on',t==='conceptos');
+  $('#s-galeria').classList.toggle('on',t==='galeria');
+  if(is3){$('#mapT').textContent=SYSNAME[t]+' 3D';setSystem(t)}
+  if(t==='galeria')miniaturas();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{closeSheet();goTab(b.dataset.t)});
+
+/* ---------- Visor 3D ---------- */
+const cv=$('#cv'),vw=$('#viewer');
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(40,1,0.01,50);cam.position.set(-1.6,0.5,0.4);
+const ctl=new OrbitControls(cam,cv);ctl.enableDamping=false;ctl.target.set(0,0.3,0);
+scene.add(new THREE.HemisphereLight(0xffffff,0x444455,1.1));
+const dl=new THREE.DirectionalLight(0xffffff,1.6);cam.add(dl);dl.position.set(1,2,2);scene.add(cam);
+let dirty=true;ctl.addEventListener('change',()=>dirty=true);
+function resize(){const w=vw.clientWidth,h=vw.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true}
+new ResizeObserver(resize).observe(vw);
+const groups={},meshesBy={skeletal:[],muscular:[],visceral:[]},byKey={};
+const nodeOwner={};S.forEach((s,i)=>s.meshes.forEach(m=>nodeOwner[m]=KEY(s)));
+const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+const loading={};
+function loadSys(sys){
+  if(loading[sys])return loading[sys];
+  return loading[sys]=new Promise((res,rej)=>loader.load('modelo-dog-'+sys+'.glb',g=>{
+    const root=g.scene;
+    root.traverse(o=>{
+      let key=null,nn='';for(let p=o;p&&!key;p=p.parent){if(nodeOwner[p.name]){key=nodeOwner[p.name];nn=p.name}}o.userData.nn=nn;
+      if(o.isMesh){
+        o.material=o.material.clone();o.material.transparent=true;o.material.userData={};
+        o.userData.sys=sys;o.userData.key=key;
+        if(key){(byKey[key]=byKey[key]||[]).push(o)}
+        meshesBy[sys].push(o);
+      }
+    });
+    root.visible=false;scene.add(root);groups[sys]=root;res();dirty=true;
+  },null,rej));
+}
+let multi=false;
+let curSys=null,sel=[],isolate=false,dim=true,bg=true,focusK=null,grpTitle='';
+function applyVis(){
+  for(const sys of Object.keys(groups)){
+    const active=sys===curSys,ghost=!active&&sys==='skeletal'&&bg&&curSys!=='skeletal';
+    groups[sys].visible=active||ghost;
+    for(const m of meshesBy[sys]){
+      const mat=m.material;
+      m.userData.pick=active;
+      if(ghost){mat.opacity=0.13;mat.depthWrite=false;mat.emissive&&mat.emissive.setHex(0);m.visible=true;continue}
+      if(!active)continue;
+      const inSel=sel.length&&sel.includes(m.userData.key);
+      m.visible=true;mat.depthWrite=true;
+      if(!sel.length){mat.opacity=1;mat.emissive&&mat.emissive.setHex(0)}
+      else if(inSel){mat.opacity=1;mat.emissive&&mat.emissive.setHex(0x5a4310)}
+      else{mat.emissive&&mat.emissive.setHex(0);if(isolate)m.visible=false;else if(dim){mat.opacity=0.12;mat.depthWrite=false}else mat.opacity=1}
+    }
+  }
+  dirty=true;drawPins();
+}
+let showNums=false;const ctr={},PO={};
+function drawPins(){
+  const el=$('#pins');if(!el||!curSys)return;
+  const keys=showNums?S.filter(s=>s.sys===curSys).map(KEY):sel;
+     const VL={'skeletal.atlas':'C1','skeletal.axis':'C2','skeletal.vertebra-c7':'C7','skeletal.vertebra-l1':'L1','skeletal.sacrum':'S'};
+   const items=[];
+   keys.filter(k=>byKey[k]).forEach(k=>{
+     const ms=byKey[k];
+     if(ms.length>1&&/vertebrae-/.test(k)){
+       ms.forEach(m=>{const x=(m.userData.nn||m.name||'').match(/_(cd|c|t|l)(\d+)$/);if(x)items.push({k,id:m.uuid,lab:(x[1]==='cd'?'Cd':x[1].toUpperCase())+x[2],o:[m]})});
+     }else items.push({k,id:k,lab:VL[k]||NUM[k],o:ms});
+   });
+   items.forEach(it=>PO[it.id]=it.o);
+   el.innerHTML=items.map(it=>`<b class="pin${it.k===focusK?' f':''}" data-k="${it.k}" data-id="${it.id}">${it.lab}</b>`).join('');
+  updatePins();dirty=true;
+}
+function updatePins(){
+  const w=vw.clientWidth,h=vw.clientHeight;
+  $('#pins').querySelectorAll('.pin').forEach(p=>{
+    const k=p.dataset.id;let c=ctr[k];
+     if(!c){const b=new THREE.Box3();(PO[k]||[]).forEach(m=>b.expandByObject(m));c=ctr[k]=b.getCenter(new THREE.Vector3())}
+    const v=c.clone().project(cam);
+    if(v.z>1){p.style.display='none';return}
+    p.style.display='';p.style.left=((v.x*.5+.5)*w)+'px';p.style.top=((-v.y*.5+.5)*h)+'px';
+  });
+}
+$('#pins').addEventListener('click',e=>{const p=e.target.closest('.pin');if(p)pick(p.dataset.k)});
+let anim=null;
+function frame(keys,view){
+  const box=new THREE.Box3();let any=false;
+  for(const k of keys)for(const m of (byKey[k]||[])){box.expandByObject(m);any=true}
+  if(!any){const g=groups[curSys];if(g){box.setFromObject(g);any=true}}
+  if(!any)return;
+  const c=box.getCenter(new THREE.Vector3()),sz=box.getSize(new THREE.Vector3()),r=Math.max(sz.length()*0.5,0.03);
+  const dist=r/Math.sin(THREE.MathUtils.degToRad(cam.fov/2))*1.05;
+  let dir=view?view.clone():cam.position.clone().sub(ctl.target).normalize();
+  anim={t:0,fromT:ctl.target.clone(),toT:c,fromP:cam.position.clone(),toP:c.clone().add(dir.multiplyScalar(dist))};
+  dirty=true;
+}
+const VIEWS={'⬅ Izq.':[-1,0,0],'Der. ➡':[1,0,0],'⬆ Dorsal':[0,1,0.001],'⬇ Ventral':[0,-1,0.001],'Craneal':[0,0,-1],'Caudal':[0,0,1]};
+function drawTools(){
+  const t=$('#vtools');t.innerHTML='';
+  const add=(l,f,on)=>{const b=document.createElement('button');b.textContent=l;if(on)b.classList.add('on');b.onclick=()=>f(b);t.append(b)};
+  for(const [n,v] of Object.entries(VIEWS))add(n,()=>frame(sel.length?sel:[],new THREE.Vector3(...v).normalize()));
+  add('Números',b=>{showNums=!showNums;b.classList.toggle('on',showNums);drawPins()},showNums);
+  add('Atenuar',b=>{dim=!dim;b.classList.toggle('on',dim);applyVis()},dim);
+  add('Seleccionar',b=>{multi=!multi;b.classList.toggle('on',multi);if(multi&&sel.length)grpTitle='Selección';$('#vlab').textContent=multi?'Modo selección: toca varias piezas, luego Aislar':''},multi);
+  add('Aislar',b=>{isolate=!isolate;b.classList.toggle('on',isolate);applyVis()},isolate);
+  if(curSys!=='skeletal')add('Esqueleto',b=>{bg=!bg;b.classList.toggle('on',bg);if(bg)loadSys('skeletal').then(applyVis);else applyVis()},bg);
+  add('Reiniciar',()=>{sel=[];focusK=null;grpTitle='';isolate=false;dim=true;showCard(null);applyVis();frame([],new THREE.Vector3(-1,0.25,0.6).normalize());drawTools();drawList();grp()});
+}
+function tick(){
+  requestAnimationFrame(tick);
+  if(anim){anim.t=Math.min(1,anim.t+0.07);const e=1-Math.pow(1-anim.t,3);ctl.target.lerpVectors(anim.fromT,anim.toT,e);cam.position.lerpVectors(anim.fromP,anim.toP,e);if(anim.t>=1)anim=null;ctl.update();dirty=true}
+  if(dirty&&$('#s-3d').classList.contains('on')){renderer.render(scene,cam);dirty=false;updatePins()}
+}
+tick();
+// picking
+let down=null;
+cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+cv.addEventListener('pointerup',e=>{
+  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
+  const r=cv.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  const rc=new THREE.Raycaster();rc.setFromCamera(v,cam);
+  const cand=meshesBy[curSys].filter(m=>m.visible&&m.userData.key&&(!sel.length||!dim||isolate||sel.includes(m.userData.key)||true));
+  const hit=rc.intersectObjects(cand,false)[0];
+  if(hit)pick(hit.object.userData.key)
+});
+function pick(k){
+  const s=S[SK[k]];
+  if(multi){
+    if(sel.includes(k))sel=sel.filter(x=>x!==k);else sel=[...sel,k];
+    focusK=sel.includes(k)?k:(sel[sel.length-1]||null);grpTitle='Selección';
+    grp();showCard(focusK);applyVis();drawList();
+    $('#vlab').textContent=sel.length?sel.length+' seleccionadas':'Toca piezas para seleccionar';
+    return;
+  }
+  if(!sel.includes(k)||sel.length>1){sel=[k]}
+  focusK=k;grpTitle='';grp();showCard(k);applyVis();frame(sel);drawList();
+  $('#vlab').textContent=s.title;
+}
+async function setSystem(sys){
+  if(curSys===sys&&groups[sys]){return}
+  curSys=sys;sel=[];focusK=null;grpTitle='';isolate=false;showCard(null);grp();
+  $('#vload').style.display='flex';
+  try{await loadSys(sys);if(bg&&sys!=='skeletal')await loadSys('skeletal')}catch(e){$('#vload').textContent='No se pudo cargar el modelo';return}
+  $('#vload').style.display='none';
+  regSel=null;$('#q').value='';drawRegs();drawList();drawTools();applyVis();resize();frame([],new THREE.Vector3(-1,0.25,0.6).normalize());
+  $('#vlab').textContent=SYSNAME[sys]+' · toca una pieza';
+}
+async function showStructures(keys,title){
+  keys=keys.filter(k=>k in SK);if(!keys.length)return;
+  const sys=S[SK[keys[0]]].sys;
+  goTab(sys);
+  await loadSys(sys);
+  if(curSys!==sys||!groups[sys])await setSystem(sys);
+  else $('#vload').style.display='none';
+  sel=keys;focusK=keys[0];grpTitle=title||'';isolate=false;
+  grp();showCard(keys[0]);applyVis();resize();frame(sel);drawList();drawTools();
+  $('#vlab').textContent=title||S[SK[keys[0]]].title;
+}
+function grp(){const g=$('#grpbar');if(grpTitle&&sel.length>1){g.hidden=false;g.innerHTML=`<b>${esc(grpTitle)}</b> · ${sel.length} estructuras resaltadas: `+sel.map(k=>`<span class="chip${k===focusK?' on':''}" data-k="${k}"><span class="nb">${NUM[k]}</span>${esc(S[SK[k]].title)}</span>`).join('')}else g.hidden=true}
+$('#grpbar').onclick=e=>{const c=e.target.closest('[data-k]');if(c){focusK=c.dataset.k;showCard(focusK);frame([focusK]);grp()}};
+
+/* ---------- Ficha de estructura ---------- */
+const card=$('#card');
+function thumbsHTML(mm){return mm.map(([k,p])=>`<div style="font-size:13px;margin:3px 0"><b>${esc(L[k]||k)}</b> · pág. ${p}</div>`).join('')}
+function showCard(k){
+  if(!k){card.hidden=true;return}
+  const s=S[SK[k]],ci=est2c[k],c=C[ci],col=s.sys==='skeletal'?'var(--bone)':s.sys==='muscular'?'var(--mus)':'var(--org)';
+  let h=`<button id="xbtn">✕</button><h2 style="color:${col}"><span class="nb">${NUM[k]}</span>${esc(s.title)}</h2><div class="nav">${esc(s.nav)} · ${esc(REG[s.region]||s.region)}${s.lat&&s.lat!=='none'?' · '+esc({paired:'par',midline:'línea media',left:'izquierdo',right:'derecho'}[s.lat]||s.lat):''}</div>`;
+  h+=`<div class="blk"><p>${inl(s.summary)}</p></div>`;
+  if(s.key&&s.key.length)h+=`<ul class="kp">${s.key.map(x=>`<li class="blk">${inl(x)}</li>`).join('')}</ul>`;
+  s.secs.forEach(([hd,b],i)=>{h+=`<details${i<2||/Origen|Inserci|Acci|Inerv/.test(hd)?' open':''}><summary>${esc(hd)}</summary><div class="blk">${md(b)}</div></details>`});
+  const rel=(c.r||[]).filter(j=>C[j].k==='est');
+  if(rel.length)h+=`<div class="lbl" style="margin-top:10px;font-weight:700;color:var(--ac)">Relaciones</div>`+rel.map(j=>`<button class="chip" data-s="${C[j].s[0]}">${esc(C[j].n)}</button>`).join('');
+  const rf=refsOf[SK[k]]||[];
+  if(rf.length)h+=`<div style="margin-top:10px;font-weight:700;color:var(--ac)">Puntos de referencia (toca para ver ubicación/función)</div>`+rf.map(j=>`<span class="chip" data-c="${j}">${esc(C[j].n)}</span>`).join('');
+  if(c.bl.length)h+=`<div style="margin-top:10px;font-weight:700;color:var(--ac)">También se menciona en</div>`+c.bl.map(j=>`<button class="chip" data-s="${KEY(S[j])}">${esc(S[j].title)}</button>`).join('');
+  h+=`<div style="margin-top:10px"><button class="chip" data-c="${ci}">📌 Ficha del concepto</button></div>`;
+  if(c.mm.length)h+=`<div style="margin-top:10px;font-weight:700;color:var(--ac)">Dónde está en tus clases</div>`+thumbsHTML(c.mm);
+  card.innerHTML=h;card.hidden=false;
+  autolink(card,{exclude:new Set([ci,...rf]),noGeneric:true});
+}
+card.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.id==='xbtn'){sel=[];focusK=null;grpTitle='';showCard(null);grp();applyVis();drawList();return}
+  const ch=t.closest('.chip[data-c]');if(ch)return openConcept(+ch.dataset.c,false);
+  const sb=t.closest('[data-s]');if(sb){const k=sb.dataset.s,sy=S[SK[k]].sys;if(sy===curSys)pick(k);else showStructures([k]);return}
+  const pg=t.closest('[data-pg]');if(pg)openLB(pg.dataset.pg);
+});
+
+/* ---------- Lista ---------- */
+let regSel=null;
+function drawRegs(){
+  const rs=[...new Set(S.filter(s=>s.sys===curSys).map(s=>s.region))];
+  $('#regs').innerHTML=`<span class="chip${regSel?'':' on'}" data-r="">Todo</span>`+rs.map(r=>`<span class="chip${regSel===r?' on':''}" data-r="${r}">${esc(REG[r]||r)}</span>`).join('');
+}
+$('#regs').onclick=e=>{const c=e.target.closest('[data-r]');if(c){regSel=c.dataset.r||null;drawRegs();drawList()}};
+$('#q').oninput=()=>drawList();
+function drawList(){
+  const q=nz($('#q').value);
+  const rows=S.filter(s=>s.sys===curSys&&(!regSel||s.region===regSel)&&(!q||nz(s.title+' '+s.nav).includes(q)));
+  $('#list').innerHTML=rows.map(s=>`<button data-k="${KEY(s)}" class="${sel.includes(KEY(s))?'on':''}"><span class="nb">${NUM[KEY(s)]}</span>${esc(s.title)}<small>${esc(s.nav)}</small></button>`).join('')||'<p class="sub">Sin resultados.</p>';
+}
+$('#list').onclick=e=>{const b=e.target.closest('[data-k]');if(b){pick(b.dataset.k);window.scrollTo({top:0})}};
+
+/* ---------- Conceptos ---------- */
+let cgSel='';
+const groupsC=[...new Set(C.map(c=>c.g.split(' · ')[0]))];
+function drawC(){
+  const q=nz($('#cq').value);
+  $('#cg').innerHTML=`<span class="chip${cgSel?'':' on'}" data-g="">Todos (${C.length})</span>`+groupsC.map(g=>`<span class="chip${cgSel===g?' on':''}" data-g="${esc(g)}">${esc(g)}</span>`).join('');
+  const by={};
+  C.filter(c=>(!cgSel||c.g.split(' · ')[0]===cgSel)&&(!q||nz(c.n+' '+c.al.join(' ')).includes(q))).forEach(c=>{(by[c.g]=by[c.g]||[]).push(c)});
+  $('#cl').innerHTML=Object.entries(by).map(([g,a])=>`<div class="cgrp">${esc(g)} (${a.length})</div>`+a.map(c=>`<span class="chip" data-c="${c.i}">${esc(c.n)}</span>`).join('')).join('')||'<p class="sub">Sin resultados.</p>';
+}
+$('#cq').oninput=drawC;
+$('#cg').onclick=e=>{const c=e.target.closest('[data-g]');if(c){cgSel=c.dataset.g;drawC()}};
+$('#cl').onclick=e=>{const c=e.target.closest('[data-c]');if(c)openConcept(+c.dataset.c,false)};
+drawC();
+
+/* ---------- Línea de tiempo ---------- */
+let cur=+(store.get('atlas.cur')||0);if(!(cur>=0&&cur<ST.length))cur=0;
+const done=new Set(JSON.parse(store.get('atlas.done')||'[]'));
+const strip=$('#strip'),rail=$('#rail'),thumb=$('#thumb');
+const N=ST.length,pos=i=>i/(N-1);
+ST.forEach((e,i)=>{const t=document.createElement('button');t.className='tick';t.style.left=(pos(i)*100)+'%';t.title=e.t;t.dataset.i=i;t.textContent=i+1;rail.append(t)});
+strip.innerHTML=ST.map((e,i)=>`<button class="node" data-i="${i}"><div class="n">Etapa ${i+1}</div><div class="ic">${e.ico}</div><b>${esc(e.t)}</b></button>`).join('');
+function setStage(i,scroll=true){
+  cur=Math.max(0,Math.min(N-1,i));store.set('atlas.cur',cur);
+  thumb.style.left=(pos(cur)*100)+'%';thumb.textContent=cur+1;$('#railf').style.width=(pos(cur)*100)+'%';
+  strip.querySelectorAll('.node').forEach((n,j)=>{n.classList.toggle('on',j===cur);n.classList.toggle('done',done.has(ST[j].id))});
+  rail.querySelectorAll('.tick').forEach((t,j)=>t.classList.toggle('done',done.has(ST[j].id)));
+  if(scroll){const n=strip.children[cur];strip.scrollTo({left:n.offsetLeft-strip.clientWidth/2+n.offsetWidth/2,behavior:'smooth'})}
+  drawStage();
+  $('#progf').style.width=(done.size/N*100)+'%';$('#progt').textContent=`Progreso: ${done.size} de ${N} etapas listas`;
+}
+const PLANOS=`<div class="pl">
+<figure><svg viewBox="0 0 300 170" role="img" aria-label="Perro de lado con planos transversal y dorsal"><ellipse class="b" cx="40" cy="62" rx="24" ry="18"/><rect class="b" x="8" y="64" width="28" height="14" rx="6"/><rect class="b" x="60" y="48" width="160" height="54" rx="22"/><rect class="b" x="70" y="98" width="12" height="48"/><rect class="b" x="196" y="98" width="12" height="48"/><path class="b" d="M218 56 Q262 40 272 22 L276 28 Q268 56 220 70Z"/><line class="t" x1="140" y1="26" x2="140" y2="150"/><line class="d" x1="4" y1="75" x2="290" y2="75"/><text x="144" y="22" style="fill:#7cc4ff">Transversal</text><text x="200" y="72" dy="-14" style="fill:#7fd18f">Dorsal</text><text x="4" y="110">Craneal</text><text x="256" y="90">Caudal</text><text x="120" y="42">Dorsal ↑</text><text x="116" y="118">Ventral ↓</text></svg><figcaption>Vista lateral: el plano transversal corta perpendicular al eje largo; el dorsal es horizontal y separa dorso de vientre.</figcaption></figure>
+<figure><svg viewBox="0 0 300 170" role="img" aria-label="Perro desde arriba con plano mediano"><circle class="b" cx="46" cy="85" r="22"/><rect class="b" x="6" y="78" width="26" height="14" rx="6"/><ellipse class="b" cx="150" cy="85" rx="88" ry="34"/><path class="b" d="M236 85 Q270 80 288 70 L290 78 Q272 92 236 90Z"/><line class="m" x1="4" y1="85" x2="292" y2="85"/><text x="110" y="30">Derecho</text><text x="110" y="148">Izquierdo</text><text x="150" y="72" style="fill:#e2b46a">Plano mediano</text></svg><figcaption>Vista dorsal: el plano mediano (único) divide el cuerpo en mitades derecha e izquierda. Los sagitales son paralelos a él.</figcaption></figure>
+<figure><svg viewBox="0 0 300 170" role="img" aria-label="Corte transversal con planos mediano y dorsal"><ellipse class="b" cx="150" cy="85" rx="62" ry="56"/><line class="m" x1="150" y1="12" x2="150" y2="158"/><line class="d" x1="78" y1="85" x2="222" y2="85"/><text x="156" y="22" style="fill:#e2b46a">Mediano</text><text x="158" y="82" style="fill:#7fd18f">Dorsal</text><text x="136" y="6">Dorsal</text><text x="132" y="168">Ventral</text><text x="60" y="60" dx="-30">Izquierdo</text><text x="228" y="60">Derecho</text></svg><figcaption>Corte transversal visto desde craneal: así se cruzan los planos mediano y dorsal.</figcaption></figure>
+</div>`;
+function drawStage(){
+  const e=ST[cur];
+  let h=`<h2>${e.ico} Etapa ${cur+1}: ${esc(e.t)}</h2><div class="blk"><p>${esc(e.res)}</p></div><h3>Qué debes dominar</h3>`;
+  if(cur===0)h+=PLANOS;
+  h+=e.items.map((t,j)=>{const id='atlas.ck.'+e.id+'.'+j;return `<label class="ck"><input type="checkbox" data-ck="${id}"${store.get(id)==='1'?' checked':''}><span class="blk">${esc(t)}</span></label>`}).join('');
+  h+=`<h3>Conceptos clave (toca para ver ubicación, relaciones y funciones)</h3><div>${e.c.map(j=>`<span class="chip" data-c="${j}">${esc(C[j].n)}</span>`).join('')}</div>`;
+  h+=`<div class="tip">💡 ${esc(e.tip)}</div>`;
+  const known=e.files.filter(k=>L[k]);
+  if(known.length)h+=`<h3>Archivos de la U para esta etapa</h3><ul class="files">${known.map(k=>`<li>${esc(L[k])}</li>`).join('')}</ul>`;
+  const keys=e.sel.filter(k=>k in SK);
+  h+=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">`;
+  if(keys.length)h+=`<button class="btn" id="to3d">🧊 Ver en 3D (${keys.length} estructuras · ${e.tab})</button>`;
+  else h+=`<button class="btn g" id="totab">Ir a ${e.tab}</button>`;
+  h+=`<button class="btn g" id="markd">${done.has(e.id)?'↩ Quitar “lista”':'✓ Marcar etapa lista'}</button></div>`;
+  h+=`<div style="display:flex;justify-content:space-between;margin-top:14px"><button class="btn g" id="prev"${cur?'':' disabled'}>← Anterior</button><button class="btn g" id="next"${cur<N-1?'':' disabled'}>Siguiente →</button></div>`;
+  const sd=$('#sd');sd.innerHTML=h;autolink(sd);
+}
+$('#sd').addEventListener('click',e=>{
+  const t=e.target,ch=t.closest('.chip[data-c]');
+  if(ch)return openConcept(+ch.dataset.c,false);
+  if(t.id==='to3d'){const s=ST[cur];showStructures(s.sel,s.t)}
+  else if(t.id==='totab')goTab(ST[cur].tab==='Huesos'?'skeletal':ST[cur].tab==='Músculos'?'muscular':'visceral');
+  else if(t.id==='markd'){const id=ST[cur].id;done.has(id)?done.delete(id):done.add(id);store.set('atlas.done',JSON.stringify([...done]));setStage(cur,false)}
+  else if(t.id==='prev')setStage(cur-1);else if(t.id==='next')setStage(cur+1);
+});
+$('#sd').addEventListener('change',e=>{if(e.target.dataset.ck)store.set(e.target.dataset.ck,e.target.checked?'1':'0')});
+strip.addEventListener('click',e=>{if(strip._moved)return;const n=e.target.closest('.node');if(n)setStage(+n.dataset.i)});
+rail.addEventListener('click',e=>{const t=e.target.closest('.tick');if(t)setStage(+t.dataset.i)});
+// arrastrar la tira con mouse
+let sd=null;strip.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){sd={x:e.clientX,l:strip.scrollLeft};strip._moved=false}});
+addEventListener('pointermove',e=>{if(sd){const d=e.clientX-sd.x;if(Math.abs(d)>4){strip._moved=true;strip.classList.add('drag')}strip.scrollLeft=sd.l-d}});
+addEventListener('pointerup',()=>{if(sd){sd=null;strip.classList.remove('drag');setTimeout(()=>strip._moved=false,0)}});
+// bolita arrastrable
+let td=false;
+function thumbMove(x){const r=rail.getBoundingClientRect(),f=Math.max(0,Math.min(1,(x-r.left)/r.width));const i=Math.round(f*(N-1));thumb.style.left=(f*100)+'%';$('#railf').style.width=(f*100)+'%';if(i!==cur){setStageSoft(i)}}
+function setStageSoft(i){cur=i;store.set('atlas.cur',cur);thumb.textContent=cur+1;strip.querySelectorAll('.node').forEach((n,j)=>n.classList.toggle('on',j===cur));const n=strip.children[cur];strip.scrollTo({left:n.offsetLeft-strip.clientWidth/2+n.offsetWidth/2});drawStage()}
+thumb.addEventListener('pointerdown',e=>{td=true;thumb.setPointerCapture(e.pointerId)});
+thumb.addEventListener('pointermove',e=>{if(td)thumbMove(e.clientX)});
+thumb.addEventListener('pointerup',()=>{td=false;setStage(cur,false)});
+rail.addEventListener('pointerdown',e=>{if(e.target===rail){td=true;thumb.setPointerCapture(e.pointerId);thumbMove(e.clientX)}});
+setStage(cur);
+/* ---------- Galería ---------- */
+const cam2=new THREE.PerspectiveCamera(40,1.6,0.01,50),dl2=new THREE.DirectionalLight(0xffffff,1.6);dl2.position.set(1,2,2);cam2.add(dl2);scene.add(cam2);
+async function snap(keys,view){
+  await loadSys('skeletal');
+  const pv={c:curSys,s:sel,i:isolate,d:dim};
+  curSys='skeletal';sel=keys;isolate=false;dim=true;applyVis();
+  const box=new THREE.Box3();let any=false;
+  for(const k of keys)for(const m of (byKey[k]||[])){box.expandByObject(m);any=true}
+  if(!any)box.setFromObject(groups.skeletal);
+  const c=box.getCenter(new THREE.Vector3()),r=Math.max(box.getSize(new THREE.Vector3()).length()*0.5,0.03);
+  const dist=r/Math.sin(THREE.MathUtils.degToRad(cam2.fov/2))*1.1;
+  const dir=new THREE.Vector3(...view).normalize();
+  cam2.position.copy(c).add(dir.multiplyScalar(dist));cam2.lookAt(c);cam2.updateMatrixWorld();
+  renderer.setSize(800,500,false);renderer.render(scene,cam2);
+  const url=cv.toDataURL('image/jpeg',.85);
+  curSys=pv.c;sel=pv.s;isolate=pv.i;dim=pv.d;if(curSys)applyVis();resize();dirty=true;
+  return url;
+}
+const GV={'⬅ Izq.':[-1,0,0],'Der. ➡':[1,0,0],'⬆ Dorsal':[0,1,0.001],'⬇ Ventral':[0,-1,0.001],'Craneal':[0,0,-1],'Caudal':[0,0,1]};
+const GI=S.filter(s=>s.sys==='skeletal').map(s=>({k:KEY(s),s}));
+const MINI={};let minis=0;
+// Las miniaturas se dibujan con el modelo 3D, de a una, al abrir la galería.
+async function miniaturas(){if(minis)return;minis=1;try{for(const g of GI){if(tab!=='galeria')break;if(!MINI[g.k])MINI[g.k]=await snap([g.k],GV['⬅ Izq.']);const im=document.querySelector('#gg [data-k="'+g.k+'"] img');if(im)im.src=MINI[g.k];await new Promise(r=>setTimeout(r,20))}}finally{minis=0}}
+let gReg=null,gcur=null,gpi=0,gview='⬅ Izq.',gtok=0;
+function drawG(){
+  const q=nz($('#gq').value);
+  const rs=[...new Set(GI.map(g=>g.s.region))];
+  $('#gr').innerHTML=`<span class="chip${gReg?'':' on'}" data-r="">Todo (${GI.length})</span>`+rs.map(r=>`<span class="chip${gReg===r?' on':''}" data-r="${r}">${esc(REG[r]||r)}</span>`).join('');
+  $('#gg').innerHTML=GI.filter(g=>(!gReg||g.s.region===gReg)&&(!q||nz(g.s.title+' '+g.s.nav).includes(q))).map(g=>`<figure data-k="${g.k}"><img ${MINI[g.k]?`src="${MINI[g.k]}"`:""} alt=""><figcaption>${esc(g.s.title)}<small>${esc(g.s.nav)}</small></figcaption></figure>`).join('')||'<p class="sub">Sin resultados.</p>';
+}
+$('#gq').oninput=drawG;
+$('#gr').onclick=e=>{const c=e.target.closest('[data-r]');if(c){gReg=c.dataset.r||null;drawG()}};
+$('#gg').onclick=e=>{const f=e.target.closest('[data-k]');if(f)openG(f.dataset.k)};
+async function gShot(){
+  const t=++gtok;$('#gvl').style.display='flex';$('#gvs').removeAttribute('src');
+  $('#gvv').innerHTML=Object.keys(GV).map(n=>`<button class="chip${n===gview?' on':''}" data-v="${n}">${n}</button>`).join('');
+  try{const u=await snap([gcur.k],GV[gview]);if(t===gtok){$('#gvs').src=u;$('#gvl').style.display='none'}}catch(e){$('#gvl').textContent='No se pudo generar la imagen 3D'}
+}
+function openG(k){gcur=GI.find(g=>g.k===k);gview='⬅ Izq.';$('#gvt').textContent=gcur.s.title;$('#gv').classList.add('on');gShot()}
+$('#gvv').onclick=e=>{const b=e.target.closest('[data-v]');if(b){gview=b.dataset.v;gShot()}};
+$('#gvx').onclick=()=>$('#gv').classList.remove('on');
+$('#gv3').onclick=()=>{const k=gcur.k;$('#gv').classList.remove('on');showStructures([k])};
+drawG();
+/* ---------- Diseño editable ---------- */
+const MV=['viewer','grpbar','card','lbar','list','sd','strip','prog','rail','cq','cg','cl','gr','gq','gg'];
+let LAY={};try{LAY=JSON.parse(store.get('atlas.layout')||'{}')}catch(e){}
+const saveLay=()=>store.set('atlas.layout',JSON.stringify(LAY));
+function applyLay(id){const el=document.getElementById(id),l=LAY[id];if(!el)return;el.classList.add('mv');if(!l){el.style.transform='';el.style.width='';if(id!=='viewer')el.style.height='';else el.style.height='';el.classList.remove('sized');return}
+  el.style.transform=(l.x||l.y)?`translate(${l.x||0}px,${l.y||0}px)`:'';
+  if(l.w){el.style.width=l.w+'px'}if(l.h){el.style.height=l.h+'px';el.style.minHeight='0'}
+  el.classList.toggle('sized',!!(l.w||l.h));}
+MV.forEach(applyLay);
+let edit=false;const edl=$('#edl');
+function edDraw(){
+  if(!edit)return;
+  let h='';
+  MV.forEach(id=>{const el=document.getElementById(id);if(!el||el.hidden||!el.offsetParent&&getComputedStyle(el).position!=='fixed')return;
+    const r=el.getBoundingClientRect();if(r.width<20||r.height<20||r.bottom<60||r.top>innerHeight)return;
+    const top=Math.max(r.top+4,56),left=Math.max(r.left+4,2);
+    h+=`<div class="edh" data-id="${id}" data-m="mv" style="left:${left}px;top:${top}px">✥</div>`;
+    if(r.bottom<=innerHeight+4)h+=`<div class="edh rs" data-id="${id}" data-m="rs" style="left:${Math.min(r.right,innerWidth)-34}px;top:${r.bottom-34}px">⤡</div>`;});
+  edl.innerHTML=h;
+}
+let edDrag=null;
+edl.addEventListener('pointerdown',e=>{const t=e.target.closest('.edh');if(!t)return;e.preventDefault();t.setPointerCapture(e.pointerId);const id=t.dataset.id,el=document.getElementById(id),l=LAY[id]=LAY[id]||{};
+  edDrag={id,el,m:t.dataset.m,sx:e.clientX,sy:e.clientY,x:l.x||0,y:l.y||0,w:el.offsetWidth,h:el.offsetHeight,t}});
+edl.addEventListener('pointermove',e=>{if(!edDrag)return;const d=edDrag,l=LAY[d.id],dx=e.clientX-d.sx,dy=e.clientY-d.sy;
+  if(d.m==='mv'){l.x=Math.round(d.x+dx);l.y=Math.round(d.y+dy)}else{l.w=Math.max(100,Math.round(d.w+dx));l.h=Math.max(60,Math.round(d.h+dy))}
+  applyLay(d.id);dirty=true;edDraw2(d)});
+function edDraw2(d){const el=d.el,r=el.getBoundingClientRect();if(d.m==='mv'){d.t.style.left=Math.max(r.left+4,2)+'px';d.t.style.top=Math.max(r.top+4,56)+'px'}else{d.t.style.left=(Math.min(r.right,innerWidth)-34)+'px';d.t.style.top=(r.bottom-34)+'px'}}
+const edEnd=()=>{if(edDrag){edDrag=null;saveLay();resize();edDraw()}};
+edl.addEventListener('pointerup',edEnd);edl.addEventListener('pointercancel',edEnd);
+function edLoop(){if(!edit)return;if(!edDrag)edDraw();requestAnimationFrame(edLoop)}
+$('#edtog').onclick=()=>{edit=!edit;document.body.classList.toggle('ed',edit);$('#edtog').classList.toggle('on',edit);$('#edtog').textContent=edit?'✓ Listo':'✥ Editar diseño';$('#edrst').hidden=!edit;if(edit){closeSheet();edLoop()}else edl.innerHTML=''};
+$('#edrst').onclick=()=>{LAY={};saveLay();MV.forEach(id=>{const el=document.getElementById(id);if(el){el.style.transform='';el.style.width='';el.style.height='';el.style.minHeight='';el.classList.remove('sized')}});resize()};
+
+/* ---------- Unión con la app ---------- */
+const APP=(()=>{try{return parent!==window&&parent.__app||null}catch(e){return null}})();
+if(!APP)location.replace('./#/mapas/'+MAPA);
+const textoDe=(el,corto)=>{const t=el.querySelector('h2'),p=[];el.querySelectorAll('.blk,.ul li').forEach(b=>{if(!b.closest('details:not([open])'))p.push(b.textContent)});return [t?t.textContent.replace(/^\d+/,''):'',...(corto?p.slice(0,2):p)].map(x=>x.replace(/[*_]/g,'').replace(/\s+/g,' ').trim()).filter(Boolean).map(x=>/[.:;!?]$/.test(x)?x:x+'.').join(' ')};
+let ultLeida='';
+function voz(el,abierta){const h=el.querySelector('h2');if(!h||!abierta()||!APP)return;
+  if(!el.querySelector('.oir')){const b=document.createElement('button');b.className='chip oir';b.textContent='🔊 Escuchar';b.onclick=()=>APP.decir(textoDe(el));(el.querySelector('.nav,.grp')||h).after(b)}
+  const k=h.textContent;if(k!==ultLeida){ultLeida=k;if(APP.auto()&&navigator.userActivation?.hasBeenActive)APP.decir(textoDe(el,true))}}
+[['#card',e=>!e.hidden],['#sheet',e=>e.classList.contains('on')]].forEach(([s,f])=>{const e=$(s),ob=()=>{if(f(e))voz(e,()=>true);else if(ultLeida&&e.querySelector('h2')?.textContent===ultLeida)ultLeida=''};new MutationObserver(ob).observe(e,{childList:true,attributes:true,attributeFilter:['class','hidden']})});
+addEventListener('pagehide',()=>APP&&APP.callar());
+function irA(){const q=new URLSearchParams(location.hash.slice(1)),t=q.get('t'),c=q.get('c');if(t&&document.querySelector('#tabs [data-t="'+t+'"]'))goTab(t);if(c!==null&&C[+c])openConcept(+c,false)}
+addEventListener('hashchange',irA);irA();
+window.__atlas={goTab,showStructures,setStage,openConcept,S,C};
+</script>
+</body>
+</html>

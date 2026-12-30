@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bioquímica 3D</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#0b0e1a;--p:#151a2c;--p2:#1b2138;--tx:#f5f6fa;--mu:#8f99b7;--ac:#ff8c1a;--bone:#f0e6d2;--mus:#e0796d;--org:#e39b91;--ln:#232a42;--lk:#a78bfa;color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+#tabs{position:sticky;top:0;z-index:30;display:flex;gap:2px;background:#0d0f13;border-bottom:1px solid var(--ln);overflow-x:auto;padding:0 4px;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:1 0 auto;background:none;border:0;padding:12px 12px;color:var(--mu);font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+#tabs button.on{color:var(--ac);border-color:var(--ac)}
+.sec{display:none;max-width:980px;margin:0 auto}.sec.on{display:block}
+h1{font-size:20px;margin:14px 14px 2px}h2{font-size:17px;margin:14px 0 6px}h3{font-size:15px;margin:12px 0 4px;color:var(--ac)}
+.sub{margin:0 14px 10px;color:var(--mu);font-size:13px}
+a.cx{color:var(--lk);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;cursor:pointer}
+a.cx:hover{text-decoration-style:solid}
+.chip{display:inline-block;margin:2px 3px 2px 0;padding:4px 10px;border-radius:99px;background:var(--p2);border:1px solid var(--ln);font-size:13px;color:var(--tx);cursor:pointer}
+.chip.on{background:var(--ac);color:#1a1200;border-color:var(--ac)}
+.btn{background:var(--ac);color:#1a1200;border:0;border-radius:10px;padding:9px 14px;font-weight:700}
+.btn.g{background:var(--p2);color:var(--tx);border:1px solid var(--ln)}
+/* 3D */
+#viewer{position:sticky;top:47px;z-index:20;height:52vh;min-height:260px;background:radial-gradient(circle at 50% 40%,#2a2f3a,#14161b);border-bottom:1px solid var(--ln)}
+#cv{width:100%;height:100%;display:block;touch-action:none}
+#vtools{position:absolute;left:6px;right:6px;bottom:6px;display:flex;gap:4px;flex-wrap:wrap}
+#vtools button{background:#000a;border:1px solid #fff2;border-radius:8px;padding:4px 9px;font-size:12px}
+#vtools button.on{background:var(--ac);color:#1a1200}
+#vlab{position:absolute;left:8px;top:6px;font-size:12px;color:var(--mu);pointer-events:none;text-shadow:0 1px 2px #000}
+#vload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#13151acc;font-weight:600}
+#grpbar{margin:8px 12px;padding:8px 10px;background:var(--p);border:1px solid var(--ac);border-radius:10px;font-size:13px}
+#card{margin:10px 12px;background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:12px 14px}
+#card h2{margin:0;font-size:19px}#card .nav{color:var(--mu);font-style:italic;font-size:13px}
+#card details{border-top:1px solid var(--ln);padding:6px 0}#card summary{font-weight:700;cursor:pointer;color:var(--ac)}
+#card ul{padding-left:20px;margin:4px 0}#card p{margin:5px 0}
+.kp{background:var(--p2);border-radius:10px;padding:6px 10px;margin:8px 0}
+.kp li{margin:3px 0}
+#xbtn{float:right;background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:2px 9px}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
+.thumbs figure{margin:0;flex:0 0 150px;cursor:pointer}
+.thumbs img{width:150px;height:105px;object-fit:cover;object-position:top;border-radius:8px;border:1px solid var(--ln);background:#fff}
+.thumbs figcaption{font-size:11px;color:var(--mu)}
+#lbar{margin:8px 12px}
+#q{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--p);color:var(--tx);font:inherit}
+#list{margin:6px 12px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+#list button{text-align:left;background:var(--p);border:1px solid var(--ln);border-radius:10px;padding:8px 10px}
+#list button small{display:block;color:var(--mu);font-size:11px;font-style:italic}
+#list button.on{border-color:var(--ac);background:#2a2338}
+/* conceptos */
+#cq{margin:8px 12px;width:calc(100% - 24px);padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--p);color:var(--tx);font:inherit}
+#cg,#cl{margin:4px 12px}
+.cgrp{margin:12px 0 4px;color:var(--ac);font-weight:700;font-size:14px}
+/* sheet */
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:80vh;overflow:auto;background:var(--p);border-top:2px solid var(--ac);border-radius:18px 18px 0 0;z-index:60;padding:12px 16px 24px;transform:translateY(105%);transition:transform .22s;box-shadow:0 -8px 30px #000a}
+#sheet.on{transform:none}
+#sheet .top{display:flex;gap:8px;align-items:center}
+#sheet h2{margin:0;flex:1;font-size:20px}
+#sheet .grp{font-size:12px;color:var(--mu)}
+#sheet .lbl{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ac);margin:12px 0 3px}
+#sheet p{margin:2px 0}
+.round{background:var(--p2);border:1px solid var(--ln);border-radius:50%;width:34px;height:34px}
+#card .lbl{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ac);margin:12px 0 3px}
+#vtools button{font-size:11px;padding:3px 7px}
+#scrim{position:fixed;inset:0;background:#0006;z-index:55;display:none}#scrim.on{display:block}
+#lb{position:fixed;inset:0;background:#000e;z-index:90;display:none;flex-direction:column}
+#lb.on{display:flex}#lb .bar{display:flex;justify-content:space-between;padding:10px 14px;color:#ddd;font-size:13px;gap:10px}
+#lb .im{flex:1;overflow:auto;text-align:center}#lb img{max-width:none;width:150%;background:#fff}
+@media(min-width:700px){#lb img{width:100%;max-width:1100px}}
+/* timeline */
+#prog{margin:6px 14px;height:8px;background:var(--p2);border-radius:9px;overflow:hidden}#progf{height:100%;background:var(--ac);width:0}
+#rail{position:relative;height:46px;margin:6px 26px 0;touch-action:none;user-select:none}
+#rail:before{content:"";position:absolute;left:0;right:0;top:21px;height:4px;background:var(--ln);border-radius:4px}
+#railf{position:absolute;left:0;top:21px;height:4px;background:var(--ac);border-radius:4px;width:0}
+.tick{position:absolute;top:14px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--p2);border:2px solid var(--ln);padding:0;font-size:9px;color:var(--mu)}
+.tick.done{background:#3d7a4b;border-color:#5dbb70;color:#fff}
+#thumb{z-index:5;position:absolute;top:6px;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:var(--ac);color:#1a1200;display:flex;align-items:center;justify-content:center;font-weight:800;cursor:grab;box-shadow:0 2px 10px #000a;touch-action:none}
+#strip{display:flex;gap:10px;overflow-x:auto;padding:10px 14px;cursor:grab;scrollbar-width:thin}
+#strip.drag{cursor:grabbing;user-select:none}
+.node{flex:0 0 150px;background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:10px;text-align:left}
+.node.on{border-color:var(--ac);background:#2a2338}
+.node .n{font-size:11px;color:var(--mu)}.node .ic{font-size:24px}.node b{display:block;font-size:13px;line-height:1.25}
+.node.done:after{content:"✓ lista";color:#7fd18f;font-size:11px}
+#sd{margin:4px 12px 30px;background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:12px 14px}
+#sd h2{margin:0}
+.ck{display:flex;gap:8px;margin:5px 0;align-items:flex-start}
+.ck input{margin-top:5px;width:18px;height:18px;accent-color:var(--ac);flex:none}
+.tip{background:#2a2a1c;border-left:3px solid var(--ac);padding:8px 10px;border-radius:6px;margin:10px 0;font-size:14px}
+.files li{font-size:13px;color:var(--mu)}
+footer{margin:26px 14px 40px;color:var(--mu);font-size:12px;border-top:1px solid var(--ln);padding-top:10px}
+footer a{color:var(--lk)}
+
+#pchips{position:absolute;left:6px;right:6px;top:22px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+#pchips::-webkit-scrollbar{display:none}
+#pchips .pc{flex:0 0 auto;background:#000a;border:1px solid #fff3;border-radius:99px;padding:3px 10px;font-size:12px;white-space:nowrap}
+#pchips .pc.on{color:#111;font-weight:700}
+#sites{margin:8px 12px;padding:8px 10px;background:var(--p);border:1px solid var(--ln);border-radius:10px}
+#sites .row{align-items:flex-start;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+#sites .row::-webkit-scrollbar{display:none}
+#sites .chip{white-space:nowrap;flex:none}
+#sites .lb2{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ac);margin-bottom:3px}
+.ul{margin:4px 0 4px 18px;padding:0}
+.ul li{margin:2px 0}
+#sites .tx{font-size:13px;margin-top:6px}
+#steps{margin:8px 12px;padding:8px 10px;background:var(--p);border:1px solid var(--ln);border-radius:10px;display:flex;flex-direction:column;gap:4px;max-height:42vh;overflow:auto}
+#steps button{display:flex;gap:10px;text-align:left;background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:6px 8px;align-items:center}
+#steps button.on{border-color:var(--ac);background:#2a2338}
+#steps .no{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ac);color:#1a1200;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:12px}
+#steps small{display:block;color:var(--mu);font-size:12px}
+#tour{margin:8px 12px;padding:8px 10px;background:var(--p);border:1px solid var(--ac);border-radius:10px;font-size:13px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#tour b{flex:1 1 100%}
+.x2{margin:8px 0;padding:8px 10px;background:var(--p2);border-radius:10px}
+.x2 .lb{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ac)}
+.x2.cl{border-left:3px solid #d0685a}
+#cal{margin:10px 12px 30px}
+#cal .row{display:flex;gap:8px;align-items:center;margin:6px 0}
+#cal label{flex:1}
+#cal input{width:90px;padding:8px;border-radius:8px;border:1px solid var(--ln);background:var(--p);color:var(--tx);font:inherit;text-align:center}
+.res{background:var(--p);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;margin:10px 0}
+.res .big{font-size:30px;font-weight:800;color:var(--ac)}
+.ok{color:#7fd18f}.bad{color:#ff8a80}
+
+#tabs{background:#0b0e1a}#tabs button{font-size:13px}
+footer{padding-bottom:20px}.oir{margin:8px 0;border-color:var(--ac);color:var(--ac)}
+#viewer{top:45px;background:radial-gradient(circle at 50% 40%,#1d2440,#0b0e1a)}
+.tick.done{color:#fff}
+:focus-visible{outline:2px solid var(--lk);outline-offset:2px}
+</style>
+</head>
+<body>
+<nav id="tabs">
+<button data-t="start" class="on">🧭 Ruta de estudio</button>
+<button data-t="cuerpo">🫀 Cuerpo 3D</button>
+<button data-t="celula">🔬 Célula 3D</button>
+<button data-t="conceptos">📚 Conceptos</button>
+<button data-t="nota">🧮 Calculadora</button>
+</nav>
+
+<section id="s-start" class="sec on">
+<h1>Ruta de estudio</h1>
+<p class="sub">Orden del programa de Bioquímica Veterinaria (Unidad 1 biomoléculas y enzimas, Unidad 2 metabolismo, Unidad 3 información genética). Arrastra la línea de tiempo o la bolita para moverte entre etapas.</p>
+<div id="prog"><div id="progf"></div></div>
+<p class="sub" id="progt"></p>
+<div id="rail"><div id="railf"></div><div id="thumb">1</div></div>
+<div id="strip"></div>
+<div id="sd"></div>
+</section>
+
+<section id="s-map" class="sec">
+<h1 id="mapT">Cuerpo 3D</h1><p class="sub" id="mapS"></p>
+<div id="viewer"><canvas id="cv"></canvas><div id="pchips"></div><div id="vlab"></div><div id="vtools"></div><div id="vload">Cargando mapa 3D…</div></div>
+<div id="tour" hidden></div>
+<div id="card" hidden></div>
+<div id="sites" hidden></div>
+<div id="steps" hidden></div>
+<div id="lbar"><input id="q" type="search" placeholder="Buscar enzima o metabolito…" autocomplete="off"></div>
+<div id="list"></div>
+</section>
+
+<section id="s-conceptos" class="sec">
+<h1>Conceptos</h1>
+<p class="sub">Todo concepto subrayado abre su ficha: definición, ubicación, relaciones, funciones y la clase donde aparece.</p>
+<input id="cq" type="search" placeholder="Buscar concepto…" autocomplete="off">
+<div id="cg"></div><div id="cl"></div>
+</section>
+
+<section id="s-nota" class="sec">
+<h1>Calculadora de nota</h1>
+<p class="sub">Fórmula del programa: S1 30 % + S2 30 % + promedio de laboratorios 19 % + prueba teórica S3 21 %. Deja en blanco lo que aún no tienes.</p>
+<div id="cal"></div>
+</section>
+
+<footer>Material de estudio. Verifica siempre con tus apuntes y con tu docente. No reemplaza la consulta veterinaria.</footer>
+
+<div id="scrim"></div>
+<div id="sheet"></div>
+<div id="lb"><div class="bar"><span id="lbt"></span><button class="btn g" id="lbx">Cerrar ✕</button></div><div class="im"><img id="lbi" alt=""></div></div>
+
+<script type="module">
+import {THREE,OrbitControls,GLTFLoader,MeshoptDecoder} from './mapas3d.js';
+const MAPA='bioquimica';
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const USU=new URLSearchParams(location.search).get('u')||'';
+const store={get(k){try{return localStorage.getItem('atlasvet:'+USU+':'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('atlasvet:'+USU+':'+k,v)}catch(e){}}};
+const nrm=s=>{let o='';for(let i=0;i<s.length;i++){const d=s[i].normalize('NFD')[0];o+=/[a-zA-Z0-9]/.test(d)?d.toLowerCase():' '}return o};
+const nz=s=>nrm(s).replace(/\s+/g,' ').trim();
+const D=await (await fetch('bioquimica.json?v='+(new URLSearchParams(location.search).get('v')||''))).json();
+const {P,N:NO,E:ED,C,ST,L,TS,FL,AX,MK,LENS,AM}=D;
+const TI={};TS.forEach(t=>TI[t.id]=t);const FI={};FL.forEach(f=>FI[f.id]=f);
+const PI={};P.forEach(p=>PI[p.id]=p);
+const NI={};NO.forEach((n,i)=>{n.i=i;NI[n.id]=n});
+const short=s=>s.replace(/\s*\(.*$/,'');
+
+/* ---------- Autolink ---------- */
+const TT=new Map();
+C.forEach(c=>{for(const t of [c.n,...c.al]){const z=nz(t);if(z.length>=4&&!TT.has(z))TT.set(z,c.i)}});
+const alts=[...TT.keys()].sort((a,b)=>b.length-a.length).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+const RX=new RegExp('(?<![a-z0-9])('+alts.join('|')+')(?:es|s)?(?![a-z0-9])','g');
+function autolink(root,o={}){
+  const ex=o.exclude||new Set(),seen=new WeakMap(),ws=[];
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){
+    if(n.nodeValue.trim().length<4)return NodeFilter.FILTER_REJECT;
+    for(let p=n.parentNode;p&&p!==root.parentNode;p=p.parentNode){if(p.nodeType===1&&(/^(A|BUTTON|INPUT|SCRIPT|STYLE|SUMMARY|H1|H2)$/.test(p.tagName)||p.classList.contains('nl')||p.classList.contains('chip')))return NodeFilter.FILTER_REJECT}
+    return NodeFilter.FILTER_ACCEPT}});
+  while(w.nextNode())ws.push(w.currentNode);
+  for(const n of ws){
+    const t=n.nodeValue,z=nrm(t);let m,last=0,frag=null;RX.lastIndex=0;
+    const blk=n.parentElement.closest('.blk')||root;let set=seen.get(blk);if(!set){set=new Set();seen.set(blk,set)}
+    while((m=RX.exec(z))){
+      const ci=TT.get(m[1]);
+      if(ci==null||ex.has(ci)||set.has(ci))continue;
+      set.add(ci);frag=frag||document.createDocumentFragment();
+      frag.append(t.slice(last,m.index));
+      const a=document.createElement('a');a.className='cx';a.dataset.c=ci;a.textContent=t.slice(m.index,m.index+m[0].length);frag.append(a);last=m.index+m[0].length;
+    }
+    if(frag){frag.append(t.slice(last));n.replaceWith(frag)}
+  }
+}
+document.addEventListener('click',e=>{const a=e.target.closest('a.cx');if(a){e.preventDefault();openConcept(+a.dataset.c,true)}});
+
+/* ---------- Contenido de ficha ---------- */
+const ENOTE={0:'La hexoquinasa está en casi todos los tejidos; en el hígado y en la célula β del páncreas actúa la glucoquinasa (Km alta), que funciona como sensor de glucosa.',10:'Su déficit en eritrocitos (Basenji y Beagle) causa anemia hemolítica: sin mitocondrias, dependen de esta enzima para su ATP.',11:'El músculo y el eritrocito producen lactato. El hígado y el corazón lo usan en sentido inverso.',15:'En el hígado libera glucosa a la sangre. En el músculo no, porque no tiene glucosa-6-fosfatasa: la G6P se queda para su propia glucólisis.',19:'Solo existe en hígado y riñón. El músculo no la tiene: por eso no exporta glucosa.',49:'Presente en hígado, músculo y corazón; la inhibe el malonil-CoA (cuando hay síntesis de ácidos grasos).',54:'La cetogénesis solo ocurre en la matriz mitocondrial del hígado.',55:'Solo en el hígado.',56:'Solo en el hígado.',57:'El hígado produce β-hidroxibutirato pero no lo usa; cerebro, corazón y músculo sí.',61:'Solo el hígado tiene el ciclo de la urea completo.',60:'Muy activa en hígado y riñón (en el riñón libera amonio para eliminar ácido).',16:'Requiere biotina; ocurre en la mitocondria del hígado y del riñón.',42:'Lanzadera del músculo y el cerebro.',44:'Lanzadera de hígado, riñón y corazón.'};
+function conceptHTML(i,inCard){
+  const c=C[i];let h='';
+  const sec=(l,b)=>b?`<div class="lbl">${l}</div><div class="blk"><p>${esc(b)}</p></div>`:'';
+  h+=sec('Definición',c.d);h+=sec('Ubicación',c.u);
+  (c.x||[]).forEach(([l,t])=>{h+=`<div class="x2${l==='Clínica'?' cl':''}"><div class="lb">${esc(l)}</div><div class="blk">${esc(t)}</div></div>`});
+  if(c.r.length)h+=`<div class="lbl">Relaciones</div><div>${c.r.map(j=>`<span class="chip" data-c="${j}">${esc(C[j].n)}</span>`).join('')}</div>`;
+  if(c.f&&c.f!==c.d)h+=sec('Funciones',c.f);
+  const m3=[];
+  if(c.ti){const t=TI[c.ti];m3.push(`<button class="chip" data-m="t:${t.id}">🫀 Ver ${esc(t.n)} en el cuerpo 3D</button>`);if(t.ed.length)m3.push(`<button class="chip" data-m="c:${t.id}">🔬 Entrar a la célula (${esc(t.cell)})</button>`);
+    const fl=FL.filter(f=>f.a===t.id||f.b===t.id);if(fl.length)h+=`<div class="lbl">Flujos con otros órganos</div><div>${fl.map(f=>`<span class="chip" data-flow="${f.id}">${esc(f.lab)}</span>`).join('')}</div>`;
+    const pr=Object.entries(t.paths);if(pr.length)h+=`<div class="lbl">Rutas que ocurren aquí</div>`+pr.map(([p,n])=>`<div style="margin:4px 0;font-size:14px"><button class="chip" data-m="p:${p}" style="border-color:${PI[p].col}">${esc(PI[p].n)}</button> ${esc(n)}</div>`).join('')}
+  if(c.ed.length){const ts=[...new Set(c.ed.flatMap(k=>ED[k].ts))];const rt=ED[c.ed[0]].rt;
+    h+=`<div class="lbl">Dónde ocurre</div>`+(ts.length?ts.map(id=>{const t=TI[id];return `<div style="margin:4px 0;font-size:14px"><button class="chip" data-m="c:${id}">${t.ico} ${esc(t.n)}</button> <span style="color:var(--mu)">${esc(t.paths[rt]||'')}</span></div>`}).join(''):'<p style="color:var(--mu);font-size:13px">Sin información de sitio.</p>');
+    const nt=c.ed.map(k=>ENOTE[k]).filter(Boolean);if(nt.length)h+=`<div class="x2"><div class="lb">Ojo con el sitio</div><div class="blk">${esc(nt[0])}</div></div>`}
+  c.pa.forEach(p=>m3.push(`<button class="chip" data-m="p:${p}">🧬 Ruta: ${esc(PI[p].n)}</button>`));
+  c.nd.forEach(n=>m3.push(`<button class="chip" data-m="n:${n}">🧊 ${esc(NI[n].n)}</button>`));
+  c.ed.slice(0,4).forEach(k=>m3.push(`<button class="chip" data-m="e:${k}">⚙️ ${esc(short(ED[k].enz))}</button>`));
+  if(m3.length)h+=`<div class="lbl">Ver en el mapa 3D</div><div>${m3.join('')}</div>`;
+  h+='<div class="lbl">Dónde está en tus clases</div>';
+  if(c.mm.length)h+=c.mm.map(([k,p,sn,im])=>`<div style="margin:4px 0;display:flex;gap:8px">${im?`<img data-pg="${k}_${p}" width="110" style="border-radius:6px;border:1px solid var(--ln);background:#fff;cursor:pointer;flex:none;align-self:flex-start;min-height:70px">`:''}<div style="font-size:13px"><b>${esc(L[k]||k)}</b> · pág. ${p}</div></div>`).join('');
+  else h+=`<p style="color:var(--mu);font-size:13px">Sin una clase asociada.</p>`;
+  return h;
+}
+const sheet=$('#sheet'),scrim=$('#scrim');let stack=[];
+function closeSheet(){sheet.classList.remove('on');scrim.classList.remove('on');stack=[]}
+scrim.onclick=closeSheet;
+function openConcept(i,push){
+  if(push)stack.push(i);else stack=[i];
+  const c=C[i];let h='<div class="top">';
+  if(stack.length>1)h+='<button class="round" id="sback" aria-label="Atrás">←</button>';
+  h+=`<h2>${esc(c.n)}</h2><button class="round" id="sx" aria-label="Cerrar">✕</button></div><div class="grp">${esc(c.g)}${c.al.length?' · '+esc(c.al.slice(0,3).join(' · ')):''}</div>`;
+  sheet.innerHTML=h+conceptHTML(i);
+  autolink(sheet,{exclude:new Set([i])});hydrate(sheet);
+  sheet.classList.add('on');scrim.classList.add('on');sheet.scrollTop=0;
+}
+function mapJump(code){const [t,v]=code.split(':');closeSheet();goTab('map');if(t==='p')selPath(v);else if(t==='n')selNode(v,true);else if(t==='e')selEdge(+v,true);else if(t==='t'){setMode('body');selOrgan(v,true)}else if(t==='c'){setMode('cell');setTissue(v)}}
+sheet.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.id==='sx')return closeSheet();
+  if(t.id==='sback'){stack.pop();return openConcept(stack[stack.length-1],false)}
+  const ch=t.closest('[data-c].chip');if(ch)return openConcept(+ch.dataset.c,true);
+  const mb=t.closest('[data-m]');if(mb)return mapJump(mb.dataset.m);
+  const pg=t.closest('[data-pg]');if(pg)openLB(pg.dataset.pg);
+});
+function hydrate(){}function openLB(){}
+$('#lbx').onclick=()=>$('#lb').classList.remove('on');
+
+/* ---------- Pestañas ---------- */
+let tab='start';
+const NOM={cuerpo:['Cuerpo 3D','Toca un hueso, músculo u órgano. Lo que participa queda sólido y el resto se vuelve transparente.'],celula:['Célula 3D','Rutas metabólicas dentro de la célula. Toca un metabolito o una enzima.']};
+function nombra(){const k=mode==='body'?'cuerpo':'celula';$('#mapT').textContent=NOM[k][0];$('#mapS').textContent=NOM[k][1];if(tab==='map')document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===k))}
+function goTab(t){
+  if(t==='cuerpo'||t==='celula'){goTab('map');setMode(t==='cuerpo'?'body':'cell');return}
+  tab=t;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  ['start','map','conceptos','nota'].forEach(x=>$('#s-'+x).classList.toggle('on',x===t));
+  if(t==='map'){nombra();resize();dirty=true}
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{closeSheet();goTab(b.dataset.t)});
+
+/* ---------- Mapa 3D ---------- */
+const cv=$('#cv'),vw=$('#viewer');
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(42,1,0.1,400);cam.position.set(0,6,132);
+const ctl=new OrbitControls(cam,cv);ctl.target.set(0,0,0);ctl.maxDistance=240;ctl.enableDamping=false;ctl.maxDistance=140;ctl.minDistance=4;
+scene.add(new THREE.HemisphereLight(0xffffff,0x445,1.2));
+const dl=new THREE.DirectionalLight(0xffffff,1.4);dl.position.set(20,40,30);scene.add(dl);
+let dirty=true;ctl.addEventListener('change',()=>dirty=true);
+function resize(){const w=vw.clientWidth,h=vw.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true}
+new ResizeObserver(resize).observe(vw);
+const colOf=id=>(PI[id]||{col:'#999'}).col;
+const cellG=new THREE.Group();scene.add(cellG);const bodyG=new THREE.Group();scene.add(bodyG);
+// compartimentos: citosol (atrás) y mitocondria (adelante)
+function slab(x0,x1,y0,y1,z0,z1,col,op,name){const g=new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false}));m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);m.raycast=()=>{};cellG.add(m);
+  const l=new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.5}));l.position.copy(m.position);l.raycast=()=>{};cellG.add(l);
+  const t=sprite(name,1.6,'#'+new THREE.Color(col).getHexString(),true);t.position.set(x0+8,y1+2.5,(z0+z1)/2);cellG.add(t)}
+slab(-40,36,-44,40,-13,0,0x7aa6c9,0.05,'CITOSOL');
+const mitoSlab=[];slab(-27,36,-44,38,0,13,0xd98d5a,0.07,'MITOCONDRIA');
+function sprite(text,size,col,bold){const c=document.createElement('canvas'),x=c.getContext('2d');const f=(bold?'700 ':'')+'44px system-ui,sans-serif';x.font=f;const w=Math.ceil(x.measureText(text).width)+24;c.width=w;c.height=64;x.font=f;x.textBaseline='middle';x.fillStyle='rgba(10,12,16,.72)';x.fillRect(0,6,w,52);x.fillStyle=col||'#fff';x.fillText(text,12,33);const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(size*w/64,size,1);s.renderOrder=10;s.raycast=()=>{};return s}
+const nodeM={},edgeM=[],picks=[];
+const rad=n=>/^c[1-4]$|atps/.test(n.id)?0.95:0.7;
+NO.forEach(n=>{
+  const col=new THREE.Color(colOf(n.rt));
+  const m=new THREE.Mesh(new THREE.SphereGeometry(rad(n),20,14),new THREE.MeshStandardMaterial({color:col,transparent:true,roughness:.45,metalness:.1}));
+  m.position.set(...n.pos);m.userData={t:'n',id:n.id};cellG.add(m);nodeM[n.id]=m;picks.push(m);
+  const s=sprite(n.n,0.85,'#fff'),hw=s.scale.x/2,ls=n.ls||[0,1],rr=rad(n)+0.5;s.position.set(n.pos[0]+ls[0]*(rr+hw*Math.abs(ls[0])),n.pos[1]+ls[1]*(rr+0.5+(ls[0]===0?0.2:0)),n.pos[2]);cellG.add(s);m.userData.lab=s;
+});
+const UPY=new THREE.Vector3(0,1,0);
+ED.forEach((e,k)=>{
+  const a=new THREE.Vector3(...NI[e.a].pos),b=new THREE.Vector3(...NI[e.b].pos);
+  const len=a.distanceTo(b),dir=b.clone().sub(a).normalize(),col=new THREE.Color(colOf(e.rt));
+  const g=new THREE.Group();
+  const tube=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.2,len,8,1),new THREE.MeshStandardMaterial({color:col,transparent:true,roughness:.5}));
+  tube.position.copy(a.clone().add(b).multiplyScalar(.5));tube.quaternion.setFromUnitVectors(UPY,dir);
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(0.55,1.3,10),tube.material);
+  cone.position.copy(a.clone().add(dir.clone().multiplyScalar(len*.6)));cone.quaternion.copy(tube.quaternion);
+  // zona de toque más ancha
+  const hit=new THREE.Mesh(new THREE.CylinderGeometry(1.0,1.0,len,6,1),new THREE.MeshBasicMaterial({visible:false}));
+  hit.position.copy(tube.position);hit.quaternion.copy(tube.quaternion);hit.userData={t:'e',k};
+  cellG.add(tube,cone,hit);picks.push(hit);
+  const lab=sprite(short(e.enz),0.7,'#ffe9b0'),es=e.ls||[0,-1],hw2=lab.scale.x/2;lab.position.copy(tube.position).add(new THREE.Vector3(es[0]*(0.8+hw2*Math.abs(es[0])),es[1]*(0.8+0.4),0));lab.raycast=THREE.Sprite.prototype.raycast;lab.userData={t:'e',k};cellG.add(lab);picks.push(lab);
+  const pts=[0,1,2].map(j=>{const q=new THREE.Mesh(new THREE.SphereGeometry(0.28,8,6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true}));q.raycast=()=>{};cellG.add(q);return q});
+  edgeM[k]={tube,cone,lab,mid:tube.position.clone(),a,b,pts};
+});
+const HUB=new Set(['glc','pyr','accoa','oaa','nadh','atp','fa','aa','urea','glyc','acac','o2','g6p']);
+let mode='body',curTissue=null,selO=null,selF=null,curPath=null,selN=null,selE=null,dim=true,showEnz=true,anim_on=true,spin=false;
+const routeSet=id=>{const r=new Set(PI[id].route);NO.forEach(n=>{if(n.rt===id)r.add(n.id)});return r};
+const tn=()=>curTissue?new Set(TI[curTissue].nd):null,te=()=>curTissue?new Set(TI[curTissue].ed):null;
+function inPathN(n,rs){return (!curPath||rs.has(n.id))&&(!curTissue||TNs.has(n.id))}
+let TNs=new Set(),TEs=new Set();
+function applyVis(){TNs=tn()||new Set();TEs=te()||new Set();if(typeof drawSteps==='function')drawSteps();
+  const rs=curPath?routeSet(curPath):null;
+  NO.forEach(n=>{
+    const m=nodeM[n.id],inp=inPathN(n,rs),sel=selN===n.id;
+    m.material.opacity=inp?1:(dim?0.1:0.5);m.material.emissive.setHex(sel?0x806020:0);m.scale.setScalar(sel?1.5:1);
+    m.visible=inp||dim;
+    m.userData.lab.visible=inp&&(sel||(curPath?true:HUB.has(n.id)))||false;
+  });
+  ED.forEach((e,k)=>{
+    const o=edgeM[k],inp=(!curPath||(rs.has(e.a)&&rs.has(e.b))||e.rt===curPath)&&(!curTissue||TEs.has(k)),sel=selE===k;
+    o.tube.material.opacity=inp?1:(dim?0.07:0.4);o.tube.material.emissive.setHex(sel?0x806020:0);
+    o.lab.visible=sel||(showEnz&&inp&&!!curPath);o.inp=inp;
+  });
+  dirty=true;
+}
+let anim=null;
+const VDIR={};
+function focusOn(pts,min,vd){
+  const box=new THREE.Box3();pts.forEach(p=>box.expandByPoint(p));
+  const c=box.getCenter(new THREE.Vector3()),r=Math.max(box.getSize(new THREE.Vector3()).length()*.5,min||6);
+  const dist=r/Math.sin(THREE.MathUtils.degToRad(cam.fov/2))*1.1;
+  const dir=vd?new THREE.Vector3(...vd).normalize():cam.position.clone().sub(ctl.target).normalize();
+  if(!vd&&dir.y<0.25){dir.y=0.4;dir.normalize()}
+  anim={t:0,fT:ctl.target.clone(),tT:c,fP:cam.position.clone(),tP:c.clone().add(dir.multiplyScalar(dist))};dirty=true;
+}
+function ptsOfPath(id){return [...routeSet(id)].map(n=>new THREE.Vector3(...NI[n].pos))}
+function resetView(){if(mode==='body'){clearSel();lens='tej';bodyVis();showCard(null);$('#card').hidden=true;anim={t:0,fT:ctl.target.clone(),tT:BODYCAM.T.clone(),fP:cam.position.clone(),tP:BODYCAM.P.clone()};drawSteps();dirty=true;return}curTissue=null;drawSites();$('#steps').hidden=true;curPath=null;selN=null;selE=null;stopTour();showCard(null);applyVis();drawChips();anim={t:0,fT:ctl.target.clone(),tT:new THREE.Vector3(-2,-2,0),fP:cam.position.clone(),tP:new THREE.Vector3(18,6,104)};dirty=true;$('#vlab').textContent='Mapa metabólico · toca un metabolito o una enzima'}
+function selPath(id){if(mode!=='cell')setMode('cell');stopTour();curPath=id;selN=null;selE=null;showCard(null);applyVis();drawChips();focusOn(ptsOfPath(id),8,[0.18,0.08,1]);drawSteps();
+  const p=PI[id];$('#vlab').textContent=p.n;
+  const c=C.find(c=>c.pa.includes(id)&&nz(c.n)===nz(p.n))||C.find(c=>c.pa.includes(id)&&c.g==='Rutas del mapa')||C.find(c=>c.pa.includes(id)&&c.k!=='x'&&nz(c.n).split(' ')[0]===nz(p.n).split(' ')[0]);if(c)showCardC(c.i,`<span style="color:${p.col}">●</span> Ruta · ${esc(p.cp)}`,`<div class="blk"><p>${esc(p.sm)}</p></div>`,true);
+  $('#tour').hidden=false;tourUI()}
+function selNode(id,fit){if(mode!=='cell')setMode('cell');const n=NI[id];stopTour();if(curPath){const rs=routeSet(curPath);if(!rs.has(id))curPath=null}selN=id;selE=null;applyVis();drawChips();if(fit)focusOn([new THREE.Vector3(...n.pos)],7);
+  showCardC(n.c,`Metabolito · ${esc(n.cp)}`,'',false);$('#vlab').textContent=n.n;if(!curPath)$('#tour').hidden=true}
+function selEdge(k,fit){if(mode!=='cell')setMode('cell');const e=ED[k];stopTour();if(curPath&&!(routeSet(curPath).has(e.a)&&routeSet(curPath).has(e.b)))curPath=null;selE=k;selN=null;applyVis();drawChips();
+  if(fit)focusOn([new THREE.Vector3(...NI[e.a].pos),new THREE.Vector3(...NI[e.b].pos)],6);
+  showCardC(e.c,`Enzima · ${esc(NI[e.a].n)} → ${esc(NI[e.b].n)}${e.rev?' · reversible':' · irreversible'}`,(curTissue&&!TEs.has(k))?`<div class="x2 cl"><div class="lb">En ${esc(TI[curTissue].n)}</div><div class="blk">Esta reacción no ocurre en este sitio.</div></div>`:'',false);$('#vlab').textContent=short(e.enz);if(!curPath)$('#tour').hidden=true}
+function showCard(x){if(x===null){$('#card').hidden=true;$('#tour').hidden=true}}
+function showCardC(ci,sub,extra,isPath){
+  const c=C[ci],card=$('#card');
+  card.innerHTML=`<button id="xbtn">✕</button><h2>${esc(c.n)}</h2><div class="nav">${sub}</div>${extra||''}${conceptHTML(ci)}`;
+  card.hidden=false;autolink(card,{exclude:new Set([ci])});hydrate(card);
+}
+$('#card').addEventListener('click',e=>{
+  const t=e.target;
+  if(t.id==='xbtn'){selN=null;selE=null;selO=null;selF=null;selAx=null;selMesh=null;$('#card').hidden=true;if(mode==='body')bodyVis();else applyVis();return}
+  const ch=t.closest('.chip[data-c]');if(ch)return openConcept(+ch.dataset.c,false);
+  const mb=t.closest('[data-m]');if(mb){mapJump(mb.dataset.m);return}const bo=t.closest('[data-org]');if(bo){selOrgan(bo.dataset.org,true);return}const bf=t.closest('[data-flow]');if(bf){selFlow(bf.dataset.flow);return}
+  const pg=t.closest('[data-pg]');if(pg)openLB(pg.dataset.pg);
+});
+function drawChips(){
+  const md=`<button class="pc${mode==='body'?' on':''}" data-md="body" style="${mode==='body'?'background:#e9e6df':''}">🫀 Cuerpo</button><button class="pc${mode==='cell'?' on':''}" data-md="cell" style="${mode==='cell'?'background:#e9e6df':''}">🔬 Célula</button>`;
+  $('#pchips').innerHTML=md+(mode==='cell'?`<button class="pc${curPath?'':' on'}" data-p="" style="${curPath?'':'background:#e9e6df'}">Todo</button>`+P.map(p=>`<button class="pc${curPath===p.id?' on':''}" data-p="${p.id}" style="${curPath===p.id?`background:${p.col}`:`border-color:${p.col}`}">${esc(p.n)}</button>`).join(''):'');
+}
+$('#pchips').onclick=e=>{const m=e.target.closest('[data-md]');if(m)return setMode(m.dataset.md);const b=e.target.closest('[data-p]');if(!b)return;b.dataset.p?selPath(b.dataset.p):resetView()};
+function drawSites(){
+  const el=$('#sites');
+  if(mode==='body'){
+    el.hidden=false;const l=LI[lens];
+    const lay=[['skeletal','🦴 Huesos'],['muscular','💪 Músculos'],['visceral','🫀 Órganos'],['flows','➡️ Flujos']].map(([k,n])=>`<span class="chip${layers[k]?' on':''}" data-layer="${k}">${n}</span>`).join('');
+    const ln=LENS.map(x=>`<span class="chip${lens===x.id?' on':''}" data-lens="${x.id}">${x.ico} ${esc(x.n)}</span>`).join('');
+    let leg='';
+    if(l.mode==='cat')leg=l.leg.map(([k,c,t])=>`<span class="chip" style="cursor:default"><span style="color:${c}">●</span> ${esc(t)}</span>`).join('');
+    else if(l.mode==='int')leg=RAMP.map((c,i)=>`<span class="chip" style="cursor:default"><span style="color:${c}">●</span> ${WORDS[i]}</span>`).join('');
+    const pj=(l.paths||[]).map(p=>`<span class="chip" data-m="p:${p}" style="border-color:${PI[p].col}">🔬 ${esc(PI[p].n)}</span>`).join('');
+    el.innerHTML=`<div class="lb2">Capas</div><div class="row">${lay}</div><div class="lb2" style="margin-top:6px">Ver por metabolismo</div><div class="row">${ln}</div><div class="tx">${esc(l.txt)}</div>${leg?`<div style="margin-top:6px">${leg}</div>`:''}${pj?`<div style="margin-top:6px"><span style="font-size:12px;color:var(--mu)">Ver la ruta en la célula:</span> ${pj}</div>`:''}`;
+    return}
+  if(mode!=='cell'){el.hidden=true;return}
+  el.hidden=false;
+  const t=curTissue?TI[curTissue]:null;
+  el.innerHTML=`<div class="row"><span class="pc chip${t?'':' on'}" data-t="">Sitio: todos</span>`+TS.map(x=>`<span class="chip${curTissue===x.id?' on':''}" data-t="${x.id}">${x.ico} ${esc(x.n)}</span>`).join('')+`</div>`+
+   (t?`<div class="tx"><b style="color:${t.col}">${esc(t.cell)}</b> (${esc(t.n)}). ${esc(t.res)}${t.ed.length?'':' <i>Esta célula no tiene las rutas del mapa; actúa regulando (mira el Cuerpo).</i>'}${!t.mito&&t.ed.length?' <i>No tiene mitocondrias: solo se ve el citosol.</i>':''}</div><div style="margin-top:6px"><span class="chip" data-c="${t.c}">📌 Ficha de ${esc(t.n)}</span><span class="chip" data-body="${t.id}">🫀 Ver en el cuerpo</span></div>`:`<div class="tx" style="color:var(--mu)">Elige un sitio para ver solo las rutas que ocurren ahí y las que no (atenuadas).</div>`);
+}
+$('#sites').onclick=e=>{const ly=e.target.closest('[data-layer]');if(ly){toggleLayer(ly.dataset.layer);return}const ls=e.target.closest('[data-lens]');if(ls){setLens(ls.dataset.lens);if(selAx||selO||selMesh){const card=$('#card');if(!card.hidden&&selAx)card.innerHTML=axCard(selAx,selMesh)}return}const mj=e.target.closest('[data-m]');if(mj){mapJump(mj.dataset.m);return}const c=e.target.closest('[data-t]');if(c){setTissue(c.dataset.t||null);return}const b=e.target.closest('[data-body]');if(b){setMode('body');selOrgan(b.dataset.body,true);return}const cc=e.target.closest('[data-c]');if(cc)openConcept(+cc.dataset.c,false)};
+function setTissue(id){
+  if(id&&!TI[id].ed.length){setMode('body');selOrgan(id,true);return}
+  curTissue=id;selE=null;selN=null;applyVis();drawSites();
+  const t=id?TI[id]:null;$('#vlab').textContent=t?t.cell+' · '+t.n:'Mapa metabólico';
+  if(t){$('#card').hidden=true;focusOn(NO.filter(n=>t.nd.includes(n.id)).map(n=>new THREE.Vector3(...n.pos)),10,[0.18,0.08,1])}
+}
+function drawTools(){
+  const t=$('#vtools');t.innerHTML='';
+  const add=(l,f,on)=>{const b=document.createElement('button');b.textContent=l;if(on)b.classList.add('on');b.onclick=()=>f(b);t.append(b)};
+  if(mode==='cell'){
+  add('Nombres de enzimas',b=>{showEnz=!showEnz;b.classList.toggle('on',showEnz);applyVis()},true);
+  add('Atenuar',b=>{dim=!dim;b.classList.toggle('on',dim);applyVis()},true);
+  add('Ver compartimentos',()=>{anim={t:0,fT:ctl.target.clone(),tT:new THREE.Vector3(0,-2,0),fP:cam.position.clone(),tP:new THREE.Vector3(95,25,45)}});}
+  add('Animación',b=>{anim_on=!anim_on;b.classList.toggle('on',anim_on);dirty=true},anim_on);
+  add('Girar',b=>{spin=!spin;ctl.autoRotate=spin;b.classList.toggle('on',spin)},spin);
+  add('Reiniciar',resetView);
+}
+/* Recorrido */
+let tour=null;
+function routeEdges(id){const r=PI[id].route,out=[];for(let i=0;i<r.length;i++){let k=-1;if(i>0)k=ED.findIndex(e=>(e.a===r[i-1]&&e.b===r[i])||(e.b===r[i-1]&&e.a===r[i]&&e.rev));out.push(k)}return out}
+function tourUI(){
+  const el=$('#tour'),p=PI[curPath];if(!p){el.hidden=true;return}
+  const n=p.route.length;
+  const st=tour?tour.i:-1;
+  el.hidden=false;
+  el.innerHTML=`<b style="color:${p.col}">Recorrido · ${esc(p.n)}${st>=0?` · paso ${st+1} de ${n}`:''}</b><button class="btn g" data-a="prev">◀</button><button class="btn" data-a="auto">${tour&&tour.auto?'⏸ Pausar':'▶ Iniciar'}</button><button class="btn g" data-a="next">▶</button><span style="color:var(--mu)">Recorre la ruta metabolito por metabolito y enzima por enzima.</span>`;
+}
+function tourStep(i){
+  const p=PI[curPath];if(!p)return;const n=p.route.length;i=Math.max(0,Math.min(n-1,i));
+  const ks=routeEdges(curPath);tour=tour||{auto:false,timer:null};tour.i=i;
+  const k=ks[i];
+  if(k>=0){selE=k;selN=null;const e=ED[k];focusOn([new THREE.Vector3(...NI[e.a].pos),new THREE.Vector3(...NI[e.b].pos)],6);showCardC(e.c,`Paso ${i+1}: ${esc(NI[e.a].n)} → ${esc(NI[e.b].n)}${e.rev?' · reversible':' · irreversible'}`,'',false);$('#vlab').textContent=short(e.enz)}
+  else{const nd=NI[p.route[i]];selN=nd.id;selE=null;focusOn([new THREE.Vector3(...nd.pos)],7);showCardC(nd.c,`Paso ${i+1}: inicio · ${esc(nd.cp)}`,'',false);$('#vlab').textContent=nd.n}
+  applyVis();tourUI();
+}
+function drawSteps(){
+  const el=$('#steps');
+  if(mode==='body'){el.hidden=false;
+    el.innerHTML=`<div class="lb" style="font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ac);margin-bottom:4px">Flujos entre órganos · toca uno para ver qué viaja</div>`+FL.map((f,i)=>`<button data-f="${f.id}" class="${selF===f.id?'on':''}"><span class="no" style="background:${f.col}">${i+1}</span><span><b>${esc(f.lab)}</b><small>${esc(TI[f.a].n)} → ${esc(TI[f.b].n)}</small></span></button>`).join('');return}
+  if(!curPath){el.hidden=true;return}
+  const ks=ED.map((e,k)=>k).filter(k=>ED[k].rt===curPath&&(!curTissue||TEs.has(k)));
+  el.hidden=false;
+  if(!ks.length){el.innerHTML=`<p style="margin:0">Esta ruta no ocurre en ${esc(TI[curTissue].n)}. Cambia el sitio o elige «Sitio: todos».</p>`;return}
+  el.innerHTML=`<div class="lb" style="font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ac);margin-bottom:4px">Pasos de la ruta · toca uno para ver qué pasa</div>`+ks.map((k,i)=>`<button data-k="${k}" class="${selE===k?'on':''}"><span class="no">${i+1}</span><span><b>${esc(short(ED[k].enz))}</b><small>${esc(NI[ED[k].a].n)} → ${esc(NI[ED[k].b].n)}${ED[k].rx?' · '+esc(ED[k].rx):''}</small></span></button>`).join('');
+}
+$('#steps').onclick=e=>{const f=e.target.closest('[data-f]');if(f){selFlow(f.dataset.f);window.scrollTo({top:0});return}const b=e.target.closest('[data-k]');if(b){const k=+b.dataset.k;selEdge(k,true);window.scrollTo({top:0})}};
+function stopTour(){if(tour){clearInterval(tour.timer);tour=null}}
+$('#tour').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||!curPath)return;const a=b.dataset.a,n=PI[curPath].route.length;
+  if(a==='next')tourStep((tour?tour.i:-1)+1);else if(a==='prev')tourStep((tour?tour.i:1)-1);
+  else{if(tour&&tour.auto){clearInterval(tour.timer);tour.auto=false;tourUI();return}
+    if(!tour)tourStep(0);tour.auto=true;tour.timer=setInterval(()=>{if(tour.i>=n-1){clearInterval(tour.timer);tour.auto=false;tourUI();return}tourStep(tour.i+1)},3800);tourUI()}};
+
+/* ---------- Cuerpo anatómico (modelos del atlas) ---------- */
+const AXI={};AX.forEach(a=>AXI[a.id]=a);MK.forEach(a=>AXI[a.id]=a);
+const LI={};LENS.forEach(l=>LI[l.id]=l);
+const AG=new THREE.Group();AG.scale.setScalar(100);AG.rotation.y=Math.PI/2;AG.position.set(0,-30,0);bodyG.add(AG);
+const bpicks=[],bmeshes=[],meshByName={},flowM={},markM=[],tendM=[];
+const layers={skeletal:true,muscular:false,visceral:true,flows:true};
+let lens='tej',selAx=null,selMesh=null,loadedN=0;
+const WORDS=['ninguna','baja','media','alta'];
+const RAMP=['#4a4f5a','#8a6a45','#e08a2e','#ffd23f'];
+function axColor(a){
+  const l=LI[lens];if(!l||l.mode==='tej')return new THREE.Color(a.col);
+  if(l.mode==='cat'){const key=lens==='gluc'?a.lv.gluc:a.lv.ceto;const it=l.leg.find(x=>x[0]===key);return new THREE.Color(it?it[1]:'#5b6270')}
+  return new THREE.Color(RAMP[a.lv[lens]||0]);
+}
+const selSet=()=>selO?new Set(AX.concat(MK).filter(a=>a.ts===selO).map(a=>a.id)):(selAx?new Set([selAx]):null);
+function layerOp(sys){const o=layers.visceral+layers.skeletal+layers.muscular;if(sys==='visceral')return 1;if(sys==='skeletal')return layers.visceral||layers.muscular?0.6:1;return layers.visceral||layers.skeletal?0.38:1}
+function involved(a){const l=LI[lens];if(!l||l.mode==='tej')return true;if(l.mode==='cat'){const k=lens==='gluc'?a.lv.gluc:a.lv.ceto;return !(k==='low'||k==='')}return (a.lv[lens]||0)>=2}
+const GHOST=new THREE.Color('#9db4cc');
+function bodyVis(){
+  const ss=selSet(),focus=!!ss||lens!=='tej';
+  const isOn=id=>ss?ss.has(id):involved(AXI[id]);
+  const vOn=focus&&layers.visceral&&AX.some(a=>a.grp==='organo'&&isOn(a.id));
+  bmeshes.forEach(m=>{
+    const u=m.userData,a=AXI[u.ax],on=isOn(u.ax),sel=selMesh===m;
+    m.visible=layers[u.sys]||(focus&&on);if(!m.visible)return;
+    if(on){m.material.color.copy(axColor(a));m.material.opacity=focus?(vOn&&u.sys==='muscular'?0.4:(vOn&&u.sys==='skeletal'?0.75:1)):layerOp(u.sys);m.material.depthWrite=m.material.opacity>=0.99}
+    else{m.material.color.copy(GHOST);m.material.opacity=0.08;m.material.depthWrite=false}
+    m.material.emissive.setHex(sel?0x806020:(on&&focus?0x1e1a08:0));
+  });
+  markM.concat(tendM).forEach(o=>{const a=AXI[o.userData.ax],on=isOn(o.userData.ax);o.traverse(c=>{if(c.material&&c.isMesh){c.material.color.copy(on?axColor(a):GHOST);c.material.opacity=on?1:0.1;c.material.emissive&&c.material.emissive.setHex(on&&focus?0x1e1a08:0x000000)}});if(o.userData.lab)o.userData.lab.visible=on});
+  const relT=selO?new Set([selO,...FL.filter(f=>f.a===selO||f.b===selO).flatMap(f=>[f.a,f.b])]):null;
+  for(const id in flowM){const o=flowM[id],f=o.f,on=layers.flows&&(selF?id===selF:(selO?(f.a===selO||f.b===selO):true));
+    o.tube.visible=layers.flows;o.pts.forEach(q=>q.visible=layers.flows);o.tube.material.opacity=on?(id===selF?1:.8):.1;o.lab.visible=layers.flows&&on&&(!!selO||!!selF);o.pts.forEach(q=>q.material.opacity=on?1:.12)}
+  drawSites();drawSteps();dirty=true;
+}
+function boxOf(name){const m=meshByName[name];if(!m)return null;return new THREE.Box3().setFromObject(m)}
+function cOf(name){const b=boxOf(name);return b?b.getCenter(new THREE.Vector3()):new THREE.Vector3()}
+const TPOS={};
+function orgPos(ts){return TPOS[ts]?TPOS[ts].clone():new THREE.Vector3()}
+function buildExtras(){
+  AG.updateMatrixWorld(true);
+  const V='dog_visceral_',M='dog_muscular_',K='dog_skeletal_';
+  TPOS.higado=cOf(V+'liver');TPOS.cerebro=cOf(V+'brain_cerebrum');TPOS.intestino=cOf(V+'small-intestine');TPOS.pancreas=cOf(V+'pancreas');TPOS.rinon=cOf(V+'kidneys_L');TPOS.vejiga=cOf(V+'urinary-bladder');TPOS.corazon=cOf(V+'heart');
+  TPOS.musculo=cOf(M+'quadriceps-femoris_rectus-femoris_L');TPOS.hueso=cOf(K+'femur_L');
+  const ep=boxOf(M+'epaxial_L'),ec=ep.getCenter(new THREE.Vector3());
+  TPOS.adiposo=new THREE.Vector3(ec.x,ep.max.y+1.5,ec.z);
+  const br=boxOf(V+'brain_cerebrum'),bc=br.getCenter(new THREE.Vector3());TPOS.hipofisis=new THREE.Vector3(bc.x,br.min.y+0.3,bc.z+0.5);
+  const kd=cOf(V+'kidneys_L');TPOS.suprarrenal=new THREE.Vector3(kd.x-2.6,kd.y+1.4,kd.z+0.8);
+  // marcadores
+  const mk=(id,pos,geo,sx)=>{const g=new THREE.Group();const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,roughness:.4,emissive:0x000000}));m.scale.set(...(sx||[1,1,1]));g.add(m);g.position.copy(pos);g.userData={t:'o',ax:id};m.userData={t:'o',ax:id};bodyG.add(g);bpicks.push(m);
+    const lab=sprite(AXI[id].n,2.2,'#fff',true);lab.position.copy(pos).add(new THREE.Vector3(0,3,0));lab.raycast=THREE.Sprite.prototype.raycast;lab.userData={t:'o',ax:id};bodyG.add(lab);bpicks.push(lab);g.userData.lab=lab;markM.push(g);return g};
+  const SP=new THREE.SphereGeometry(1,16,12);
+  [-9,0,9,-17].forEach(dx=>{const g=mk('adiposo',TPOS.adiposo.clone().add(new THREE.Vector3(dx,dx===0?0:-.3,0)),SP,[3.2,1.1,1.8]);if(dx!==0){g.userData.lab.removeFromParent();bpicks.splice(bpicks.indexOf(g.userData.lab),1);g.userData.lab=null}});
+  mk('hipofisis',TPOS.hipofisis,SP,[1.2,1.2,1.2]);
+  mk('suprarrenal',TPOS.suprarrenal,SP,[1.5,1,1]);
+  markM.forEach(g=>{});
+  // tendones
+  const tube=(a,b,r,label,id)=>{const c=new THREE.CatmullRomCurve3([a,a.clone().lerp(b,.5),b]);const g=new THREE.Group();
+    const m=new THREE.Mesh(new THREE.TubeGeometry(c,10,r*1.5,8,false),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,roughness:.35}));m.userData={t:'o',ax:'tendon',id};g.add(m);g.userData={t:'o',ax:'tendon'};bodyG.add(g);bpicks.push(m);
+    const lab=sprite(label,1.8,'#fff3c4',true);lab.position.copy(b).add(new THREE.Vector3(0,2.5,3));lab.raycast=THREE.Sprite.prototype.raycast;lab.userData={t:'o',ax:'tendon'};bodyG.add(lab);bpicks.push(lab);g.userData.lab=lab;tendM.push(g)};
+  const gas=boxOf(M+'gastrocnemius_lateral_L'),tar=boxOf(K+'tarsus_L'),pat=cOf(K+'patella_L'),tib=boxOf(K+'tibia_L'),rf=boxOf(M+'quadriceps-femoris_rectus-femoris_L');
+  const gc=gas.getCenter(new THREE.Vector3()),tc=tar.getCenter(new THREE.Vector3());
+  tube(new THREE.Vector3(gc.x+1.2,gas.min.y+0.8,gc.z),new THREE.Vector3(tc.x+2.4,tc.y+0.4,tc.z),0.42,'Tendón calcáneo','calc');
+  const tbc=tib.getCenter(new THREE.Vector3());
+  tube(pat.clone(),new THREE.Vector3(tbc.x-1.2,tib.max.y-2.5,tbc.z),0.38,'Ligamento rotuliano','rot');
+  const rc=rf.getCenter(new THREE.Vector3());
+  tube(new THREE.Vector3(rc.x-0.2,rf.max.y-0.5,rc.z),pat.clone(),0.38,'Tendón del cuádriceps','quad');
+  // flujos
+  FL.forEach((f,i)=>{
+    const a=orgPos(f.a),b=orgPos(f.b),mid=a.clone().add(b).multiplyScalar(.5);
+    mid.add(new THREE.Vector3(0,4+((i*37)%6),16+((i*13)%7)));
+    const curve=new THREE.CatmullRomCurve3([a,mid,b]);const col=new THREE.Color(f.col);
+    const tb=new THREE.Mesh(new THREE.TubeGeometry(curve,32,0.28,6,false),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.8}));tb.raycast=()=>{};bodyG.add(tb);
+    const hit=new THREE.Mesh(new THREE.TubeGeometry(curve,20,0.8,5,false),new THREE.MeshBasicMaterial({visible:false}));hit.userData={t:'f',id:f.id};bodyG.add(hit);bpicks.push(hit);
+    const pts=[0,1,2,3,4].map(()=>{const q=new THREE.Mesh(new THREE.SphereGeometry(0.6,8,6),new THREE.MeshBasicMaterial({color:col,transparent:true}));q.raycast=()=>{};bodyG.add(q);return q});
+    const lab=sprite(f.lab,1.8,f.col,true);lab.position.copy(curve.getPoint(.5)).add(new THREE.Vector3(0,2,0));lab.raycast=THREE.Sprite.prototype.raycast;lab.userData={t:'f',id:f.id};bodyG.add(lab);bpicks.push(lab);
+    flowM[f.id]={curve,tube:tb,pts,lab,f};
+  });
+}
+// carga de modelos
+const gl=new GLTFLoader();gl.setMeshoptDecoder(MeshoptDecoder);
+const loadP=['visceral','skeletal','muscular'].map(sys=>new Promise(res=>gl.load('modelo-dog-'+sys+'.glb',g=>{
+  g.scene.traverse(o=>{if(o.isMesh){const info=AM[o.name];if(!info)return;
+    o.material=new THREE.MeshStandardMaterial({color:AXI[info[0]].col,roughness:.55,metalness:.03,transparent:true,emissive:0x000000});
+    o.userData={t:'m',ax:info[0],title:info[1],name:o.name,sys};bmeshes.push(o);bpicks.push(o);meshByName[o.name]=o}});
+  AG.add(g.scene);loadedN++;$('#vload').textContent='Cargando anatomía… ('+loadedN+'/3)';bodyVis();res()},undefined,()=>res())));
+$('#vload').style.display='block';$('#vload').textContent='Cargando anatomía…';
+Promise.all(loadP).then(()=>{buildExtras();$('#vload').style.display='none';bodyVis();dirty=true});
+cellG.visible=false;bodyG.visible=true;
+function clearSel(){selO=null;selF=null;selAx=null;selMesh=null}
+function fmtList(a){return a.map(x=>`<li>${esc(x)}</li>`).join('')}
+function axCard(axid,mesh){
+  const a=AXI[axid],t=a.ts?TI[a.ts]:null,l=LI[lens];
+  let st='';
+  if(l&&l.mode==='cat'){const key=lens==='gluc'?a.lv.gluc:a.lv.ceto;const it=l.leg.find(x=>x[0]===key);st=`<div class="x2"><div class="lb">Lente: ${esc(l.n)}</div><div class="blk"><span style="color:${it?it[1]:'#aaa'}">●</span> ${esc(it?it[2]:'Sin relación')}</div></div>`}
+  else if(l&&l.mode==='int'){st=`<div class="x2"><div class="lb">Lente: ${esc(l.n)}</div><div class="blk">Intensidad ${WORDS[a.lv[lens]||0]} (${a.lv[lens]||0} de 3)</div></div>`}
+  const title=(mesh&&mesh.userData.title)||a.n;
+  let h=`<button id="xbtn">✕</button><h2>${esc(title)}</h2><div class="nav">${a.ico} ${esc(a.n)}${t?' · célula: '+esc(t.cell):''}</div>${st}`;
+  h+=`<div class="lbl">Qué entra</div><ul class="ul">${fmtList(a.entra)}</ul><div class="lbl">Qué sale</div><ul class="ul">${fmtList(a.sale)}</ul>`;
+  h+=`<div class="lbl">Cómo funciona aquí</div><div class="blk"><p>${esc(a.nota)}</p></div>`;
+  if(a.src)h+=`<div style="color:var(--mu);font-size:12px">Fuente: ${esc(a.src)}</div>`;
+  const ch=[];
+  if(t){if(t.ed.length)ch.push(`<button class="chip" data-m="c:${t.id}">🔬 Entrar a la célula (${esc(t.cell)})</button>`);ch.push(`<span class="chip" data-c="${t.c}">📌 Ficha de ${esc(t.n)}</span>`)}
+  (LI[lens]&&LI[lens].paths||[]).forEach(p=>ch.push(`<button class="chip" data-m="p:${p}" style="border-color:${PI[p].col}">${esc(PI[p].n)}</button>`));
+  if(ch.length)h+=`<div class="lbl">Ir al mapa</div><div>${ch.join('')}</div>`;
+  if(t){const fl=FL.filter(f=>f.a===t.id||f.b===t.id);if(fl.length)h+=`<div class="lbl">Flujos con otros órganos</div><div>${fl.map(f=>`<span class="chip" data-flow="${f.id}">${esc(f.lab)}</span>`).join('')}</div>`}
+  if(a.grp==='tendon')h+=`<div class="x2"><div class="lb">Músculo → tendón → hueso</div><div class="blk">El vientre del músculo gasta la energía (ATP por glucólisis y mitocondrias) y el tendón transmite la fuerza al hueso. Marcadores esquemáticos: el modelo no trae tendones.</div></div>`;
+  return h;
+}
+function selMeshAx(mesh){
+  if(mode!=='body')setMode('body',true);
+  selAx=mesh.userData.ax;selMesh=mesh;selF=null;selO=AXI[selAx].ts||null;
+  bodyVis();$('#tour').hidden=true;const card=$('#card');card.innerHTML=axCard(selAx,mesh);card.hidden=false;$('#vlab').textContent=mesh.userData.title||AXI[selAx].n;
+}
+function selAxId(id,fit){
+  if(mode!=='body')setMode('body',true);
+  selAx=id;selMesh=null;selO=AXI[id].ts||null;selF=null;
+  if(selO&&!['musculo','hueso'].includes(selO))selO=selO;
+  bodyVis();$('#tour').hidden=true;const card=$('#card');card.innerHTML=axCard(id,null);card.hidden=false;$('#vlab').textContent=AXI[id].n;
+  if(fit)frameAx(id);
+}
+function frameAx(id){
+  const set=new Set(AX.concat(MK).filter(a=>a.id===id||(AXI[id].ts&&a.ts===AXI[id].ts)).map(a=>a.id));
+  const box=new THREE.Box3();let any=false;
+  bmeshes.forEach(m=>{if(set.has(m.userData.ax)&&layers[m.userData.sys]){box.union(new THREE.Box3().setFromObject(m));any=true}});
+  markM.concat(tendM).forEach(o=>{if(set.has(o.userData.ax)){box.expandByObject(o);any=true}});
+  if(!any){const p=orgPos(AXI[id].ts);box.setFromCenterAndSize(p,new THREE.Vector3(8,8,8))}
+  const c=box.getCenter(new THREE.Vector3()),r=Math.max(box.getSize(new THREE.Vector3()).length()*.5,14);
+  const dist=Math.min(r/Math.sin(THREE.MathUtils.degToRad(cam.fov/2))*1.15,120);
+  anim={t:0,fT:ctl.target.clone(),tT:c,fP:cam.position.clone(),tP:c.clone().add(new THREE.Vector3(2,4,dist))};dirty=true;
+}
+function selOrgan(tid,fit){
+  const ax=AX.concat(MK).find(a=>a.ts===tid);
+  if(!ax){return}
+  // organ preferido: el primero con ese tejido
+  selAxId(ax.id,fit);
+}
+function selFlow(id){
+  if(mode!=='body')setMode('body',true);
+  selF=id;selO=null;selAx=null;selMesh=null;bodyVis();$('#tour').hidden=true;
+  const f=FI[id];$('#vlab').textContent=f.lab;
+  const card=$('#card');
+  card.innerHTML=`<button id="xbtn">✕</button><h2 style="color:${f.col}">${esc(f.lab)}</h2><div class="nav"><span class="chip" data-org="${f.a}">${TI[f.a].ico} ${esc(TI[f.a].n)}</span> → <span class="chip" data-org="${f.b}">${TI[f.b].ico} ${esc(TI[f.b].n)}</span></div><div class="blk"><p>${esc(f.txt)}</p></div><div class="lbl">Conceptos relacionados</div><div>${f.cs.map(j=>`<span class="chip" data-c="${j}">${esc(C[j].n)}</span>`).join('')}</div>`;
+  card.hidden=false;autolink(card);
+  const a=orgPos(f.a),b=orgPos(f.b),m=a.clone().add(b).multiplyScalar(.5);
+  anim={t:0,fT:ctl.target.clone(),tT:m.clone(),fP:cam.position.clone(),tP:m.clone().add(new THREE.Vector3(4,6,Math.max(70,a.distanceTo(b)*2.2)))};
+}
+function setLens(id){lens=id;bodyVis();const l=LI[id];$('#vlab').textContent='Lente: '+l.n}
+function toggleLayer(k){layers[k]=!layers[k];bodyVis()}
+const BODYCAM={T:new THREE.Vector3(0,-3,0),P:new THREE.Vector3(0,6,132)};
+function setMode(m,keep){
+  const ch=mode!==m;mode=m;
+  bodyG.visible=m==='body';cellG.visible=m==='cell';
+  drawChips();drawSites();drawTools();drawSteps();nombra();
+  if(m==='body'){curPath=null;$('#tour').hidden=true;
+    if(ch){clearSel();bodyVis();$('#card').hidden=true;$('#vlab').textContent='Cuerpo · toca un hueso, músculo u órgano';anim={t:0,fT:ctl.target.clone(),tT:BODYCAM.T.clone(),fP:cam.position.clone(),tP:BODYCAM.P.clone()}}}
+  else if(ch){$('#card').hidden=true;$('#vlab').textContent='Célula · toca un metabolito o una enzima';applyVis();anim={t:0,fT:ctl.target.clone(),tT:new THREE.Vector3(-2,-2,0),fP:cam.position.clone(),tP:new THREE.Vector3(18,6,104)}}
+  dirty=true;
+}
+
+const glow=new THREE.Mesh(new THREE.SphereGeometry(0.9,16,12),new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:.9}));glow.visible=false;glow.raycast=()=>{};scene.add(glow);
+const clk=new THREE.Clock();
+function animate(){
+  const t=clk.getElapsedTime();
+  if(mode==='body'){for(const id in flowM){const o=flowM[id],sp=selF===id?0.35:0.16;o.pts.forEach((q,j)=>{q.position.copy(o.curve.getPoint(((t*sp+j/5)%1)))})}
+    markM.forEach((g,k)=>{g.scale.setScalar(1+0.08*Math.sin(t*2+k))});return}
+  ED.forEach((e,k)=>{const o=edgeM[k],vis=o.inp!==false&&(!curPath||o.inp);
+    o.pts.forEach((q,j)=>{q.visible=vis||!dim;if(!q.visible)return;const f=((t*(selE===k?0.5:0.22)+j/3)%1);q.position.lerpVectors(o.a,o.b,f);q.material.opacity=vis?0.95:0.2;q.scale.setScalar(selE===k?1.5:1)})});
+  NO.forEach((n,i)=>{const m=nodeM[n.id];m.scale.setScalar((selN===n.id?1.5:1)*(1+0.07*Math.sin(t*2.2+i)))});
+  if(selE!==null){const o=edgeM[selE],f=(t*0.6)%1;glow.visible=true;glow.position.lerpVectors(o.a,o.b,f);glow.scale.setScalar(1+0.3*Math.sin(t*8))}
+  else if(selN){const m=nodeM[selN];glow.visible=true;glow.position.copy(m.position);glow.scale.setScalar(1.7+0.4*Math.sin(t*5))}else glow.visible=false;
+}
+function tick(){
+  requestAnimationFrame(tick);
+  if($('#s-map').classList.contains('on')&&anim_on){animate();dirty=true}
+  if(spin){ctl.update();dirty=true}
+  if(anim){anim.t=Math.min(1,anim.t+0.06);const e=1-Math.pow(1-anim.t,3);ctl.target.lerpVectors(anim.fT,anim.tT,e);cam.position.lerpVectors(anim.fP,anim.tP,e);if(anim.t>=1)anim=null;ctl.update();dirty=true}
+  if(dirty&&$('#s-map').classList.contains('on')){renderer.render(scene,cam);dirty=false}
+}
+tick();
+let down=null;
+cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+cv.addEventListener('pointerup',e=>{
+  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
+  const r=cv.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  const rc=new THREE.Raycaster();rc.setFromCamera(v,cam);
+  if(mode==='body'){const hb=rc.intersectObjects(bpicks.filter(m=>m.visible!==false&&(!m.userData.lab||true)),false);if(!hb.length)return;const first=hb[0];const sp=hb.find(x=>['f','o'].includes(x.object.userData.t)&&x.distance<first.distance+10);const h0=sp||first,u0=h0.object.userData;if(u0.t==='m')selMeshAx(h0.object);else if(u0.t==='f')selFlow(u0.id);else selAxId(u0.ax,false);window.scrollTo({top:0});return}
+  const hits=rc.intersectObjects(picks.filter(m=>m.visible!==false&&(m.userData.t==='e'?(!(curPath||curTissue)||edgeVisible(m.userData.k)):nodeM[m.userData.id].material.opacity>0.3)),false);
+  if(!hits.length)return;
+  // prefiere nodos si están muy cerca de un tubo
+  const h=hits.find(x=>x.object.userData.t==='n')&&hits.find(x=>x.object.userData.t==='n').distance<hits[0].distance+1.2?hits.find(x=>x.object.userData.t==='n'):hits[0];
+  const u=h.object.userData;u.t==='n'?selNode(u.id,false):selEdge(u.k,false);
+  window.scrollTo({top:0});
+});
+function edgeVisible(k){const e=ED[k];let ok=true;if(curPath){const rs=routeSet(curPath);ok=(rs.has(e.a)&&rs.has(e.b))||e.rt===curPath}return ok&&(!curTissue||TEs.has(k))}
+/* lista */
+function drawList(){
+  const q=nz($('#q').value);
+  const rows=[];
+  ED.forEach((e,k)=>{if(!q||nz(e.enz+' '+NI[e.a].n+' '+NI[e.b].n).includes(q))rows.push(`<button data-e="${k}">⚙️ ${esc(short(e.enz))}<small>${esc(NI[e.a].n)} → ${esc(NI[e.b].n)}</small></button>`)});
+  NO.forEach(n=>{if(!q||nz(n.n).includes(q))rows.push(`<button data-n="${n.id}">🧊 ${esc(n.n)}<small>${esc(PI[n.rt].n)}</small></button>`)});
+  $('#list').innerHTML=rows.join('')||'<p class="sub">Sin resultados.</p>';
+}
+$('#q').oninput=drawList;
+$('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;window.scrollTo({top:0});b.dataset.e!==undefined?selEdge(+b.dataset.e,true):selNode(b.dataset.n,true)};
+
+/* ---------- Conceptos ---------- */
+let cgSel='';
+const groupsC=[...new Set(C.map(c=>c.g.split(' · ')[0]))];
+function drawC(){
+  const q=nz($('#cq').value);
+  $('#cg').innerHTML=`<span class="chip${cgSel?'':' on'}" data-g="">Todos (${C.length})</span>`+groupsC.map(g=>`<span class="chip${cgSel===g?' on':''}" data-g="${esc(g)}">${esc(g)}</span>`).join('');
+  const by={};
+  C.filter(c=>(!cgSel||c.g.split(' · ')[0]===cgSel)&&(!q||nz(c.n+' '+c.al.join(' ')).includes(q))).forEach(c=>{(by[c.g]=by[c.g]||[]).push(c)});
+  $('#cl').innerHTML=Object.entries(by).map(([g,a])=>`<div class="cgrp">${esc(g)} (${a.length})</div>`+a.map(c=>`<span class="chip" data-c="${c.i}">${esc(c.n)}</span>`).join('')).join('')||'<p class="sub">Sin resultados.</p>';
+}
+$('#cq').oninput=drawC;
+$('#cg').onclick=e=>{const c=e.target.closest('[data-g]');if(c){cgSel=c.dataset.g;drawC()}};
+$('#cl').onclick=e=>{const c=e.target.closest('[data-c]');if(c)openConcept(+c.dataset.c,false)};
+drawC();
+
+/* ---------- Línea de tiempo ---------- */
+const NS=ST.length,pos=i=>i/(NS-1);
+let cur=+(store.get('bq.cur')||0);if(!(cur>=0&&cur<NS))cur=0;
+const done=new Set(JSON.parse(store.get('bq.done')||'[]'));
+const strip=$('#strip'),rail=$('#rail'),thumb=$('#thumb');
+ST.forEach((e,i)=>{const t=document.createElement('button');t.className='tick';t.style.left=(pos(i)*100)+'%';t.title=e.t;t.dataset.i=i;t.textContent=i+1;rail.append(t)});
+strip.innerHTML=ST.map((e,i)=>`<button class="node" data-i="${i}"><div class="n">Etapa ${i+1} · ${esc(e.sol)}</div><div class="ic">${e.ico}</div><b>${esc(e.t)}</b></button>`).join('');
+function setStage(i,scroll=true){
+  cur=Math.max(0,Math.min(NS-1,i));store.set('bq.cur',cur);
+  thumb.style.left=(pos(cur)*100)+'%';thumb.textContent=cur+1;$('#railf').style.width=(pos(cur)*100)+'%';
+  strip.querySelectorAll('.node').forEach((n,j)=>{n.classList.toggle('on',j===cur);n.classList.toggle('done',done.has(ST[j].id))});
+  rail.querySelectorAll('.tick').forEach((t,j)=>t.classList.toggle('done',done.has(ST[j].id)));
+  if(scroll){const n=strip.children[cur];strip.scrollTo({left:n.offsetLeft-strip.clientWidth/2+n.offsetWidth/2,behavior:'smooth'})}
+  drawStage();
+  $('#progf').style.width=(done.size/NS*100)+'%';$('#progt').textContent=`Progreso: ${done.size} de ${NS} etapas listas`;
+}
+function drawStage(){
+  const e=ST[cur];
+  let h=`<h2>${e.ico} Etapa ${cur+1}: ${esc(e.t)}</h2><div class="sub" style="margin:2px 0 6px">Evaluación: ${esc(e.sol)} (agrupación inferida del orden del programa)</div><div class="blk"><p>${esc(e.sm)}</p></div><h3>Qué debes dominar</h3>`;
+  h+=e.dom.map((t,j)=>{const id='bq.ck.'+e.id+'.'+j;return `<label class="ck"><input type="checkbox" data-ck="${id}"${store.get(id)==='1'?' checked':''}><span class="blk">${esc(t)}</span></label>`}).join('');
+  h+=`<h3>Conceptos clave (toca para ver ficha)</h3><div>${e.cs.map(j=>`<span class="chip" data-c="${j}">${esc(C[j].n)}</span>`).join('')}</div>`;
+  h+=`<div class="tip">💡 ${esc(e.tip)}</div>`;
+  const known=e.files.filter(k=>L[k]);
+  if(known.length)h+=`<h3>Archivos de la U para esta etapa</h3><ul class="files">${known.map(k=>`<li>${esc(L[k])}</li>`).join('')}</ul>`;
+  h+=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">`;
+  if(e.pa)h+=`<button class="btn" id="to3d">🧬 Ver ${esc(PI[e.pa].n)} en el mapa 3D</button>`;
+  h+=`<button class="btn g" id="markd">${done.has(e.id)?'↩ Quitar “lista”':'✓ Marcar etapa lista'}</button>`;
+  if(e.id==='b1')h+=`<button class="btn g" id="tonota">🧮 Calculadora de nota</button>`;
+  h+=`</div><div style="display:flex;justify-content:space-between;margin-top:14px"><button class="btn g" id="prev"${cur?'':' disabled'}>← Anterior</button><button class="btn g" id="next"${cur<NS-1?'':' disabled'}>Siguiente →</button></div>`;
+  const sd=$('#sd');sd.innerHTML=h;autolink(sd);
+}
+$('#sd').addEventListener('click',e=>{
+  const t=e.target,ch=t.closest('.chip[data-c]');
+  if(ch)return openConcept(+ch.dataset.c,false);
+  if(t.id==='to3d'){goTab('map');selPath(ST[cur].pa)}
+  else if(t.id==='tonota')goTab('nota');
+  else if(t.id==='markd'){const id=ST[cur].id;done.has(id)?done.delete(id):done.add(id);store.set('bq.done',JSON.stringify([...done]));setStage(cur,false)}
+  else if(t.id==='prev')setStage(cur-1);else if(t.id==='next')setStage(cur+1);
+});
+$('#sd').addEventListener('change',e=>{if(e.target.dataset.ck)store.set(e.target.dataset.ck,e.target.checked?'1':'0')});
+strip.addEventListener('click',e=>{if(strip._moved)return;const n=e.target.closest('.node');if(n)setStage(+n.dataset.i)});
+rail.addEventListener('click',e=>{const t=e.target.closest('.tick');if(t)setStage(+t.dataset.i)});
+let sdr=null;strip.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){sdr={x:e.clientX,l:strip.scrollLeft};strip._moved=false}});
+addEventListener('pointermove',e=>{if(sdr){const d=e.clientX-sdr.x;if(Math.abs(d)>4){strip._moved=true;strip.classList.add('drag')}strip.scrollLeft=sdr.l-d}});
+addEventListener('pointerup',()=>{if(sdr){sdr=null;strip.classList.remove('drag');setTimeout(()=>strip._moved=false,0)}});
+let td=false;
+function thumbMove(x){const r=rail.getBoundingClientRect(),f=Math.max(0,Math.min(1,(x-r.left)/r.width));const i=Math.round(f*(NS-1));thumb.style.left=(f*100)+'%';$('#railf').style.width=(f*100)+'%';if(i!==cur)setStageSoft(i)}
+function setStageSoft(i){cur=i;store.set('bq.cur',cur);thumb.textContent=cur+1;strip.querySelectorAll('.node').forEach((n,j)=>n.classList.toggle('on',j===cur));const n=strip.children[cur];strip.scrollTo({left:n.offsetLeft-strip.clientWidth/2+n.offsetWidth/2});drawStage()}
+thumb.addEventListener('pointerdown',e=>{td=true;thumb.setPointerCapture(e.pointerId)});
+thumb.addEventListener('pointermove',e=>{if(td)thumbMove(e.clientX)});
+thumb.addEventListener('pointerup',()=>{td=false;setStage(cur,false)});
+rail.addEventListener('pointerdown',e=>{if(e.target===rail){td=true;thumb.setPointerCapture(e.pointerId);thumbMove(e.clientX)}});
+
+/* ---------- Calculadora ---------- */
+const F=[['s1','Solemne 1 (30 %)'],['s2','Solemne 2 (30 %)'],['l1','Laboratorio 1'],['l2','Laboratorio 2'],['l3','Laboratorio 3'],['s3','Prueba teórica S3 (21 %)']];
+const cal=$('#cal');
+cal.innerHTML=F.map(([k,l])=>`<div class="row"><label>${l}</label><input id="in_${k}" type="number" step="0.1" min="1" max="7" inputmode="decimal" value="${store.get('bq.n.'+k)||''}"></div>`).join('')+
+`<div class="row"><label>Nota de examen (si vas)</label><input id="in_ex" type="number" step="0.1" min="1" max="7" inputmode="decimal" value="${store.get('bq.n.ex')||''}"></div><div id="calr"></div>
+<div class="res"><b>Puntaje → nota (60 % de exigencia)</b><div class="row"><label>Porcentaje de logro</label><input id="in_pct" type="number" min="0" max="100" inputmode="decimal" value="${store.get('bq.n.pct')||''}"></div><div id="pctr" class="big"></div></div>`;
+const v=k=>{const x=parseFloat(String($('#in_'+k).value).replace(',','.'));return isNaN(x)?null:x};
+const f1=x=>x.toFixed(1).replace('.',',');
+function calc(){
+  F.concat([['ex'],['pct']]).forEach(([k])=>store.set('bq.n.'+k,$('#in_'+k).value));
+  const s1=v('s1'),s2=v('s2'),s3=v('s3'),ls=['l1','l2','l3'].map(v).filter(x=>x!==null),ex=v('ex');
+  const lab=ls.length?ls.reduce((a,b)=>a+b,0)/ls.length:null;
+  let h='';
+  const known=(s1!==null?s1*.30:0)+(s2!==null?s2*.30:0)+(lab!==null?lab*.19:0)+(s3!==null?s3*.21:0);
+  const full=s1!==null&&s2!==null&&lab!==null&&s3!==null;
+  const sol=[s1,s2,s3].filter(x=>x!==null),red=sol.some(x=>x<4);
+  if(full){
+    const pres=known;
+    h+=`<div class="res"><div>Nota de presentación</div><div class="big">${f1(pres)}</div>`;
+    if(!red&&pres>=5)h+=`<p class="ok"><b>Apruebas sin examen</b> (sin solemnes bajo 4,0 y nota ≥ 5,0).</p>`;
+    else{h+=`<p class="bad"><b>Vas a examen</b> ${red?'(tienes una solemne bajo 4,0)':'(nota de presentación bajo 5,0)'}.</p>`;
+      const need=(4-pres*.7)/.3;h+=`<p>Nota final = 70 % presentación + 30 % examen. Para llegar a 4,0 necesitas <b>${need>7?'más de 7,0 (no alcanzable)':f1(Math.max(1,need))}</b> en el examen.</p>`;
+      if(ex!==null)h+=`<p>Con ${f1(ex)} en el examen: nota final <b>${f1(pres*.7+ex*.3)}</b>.</p>`}
+    h+='</div>';
+  }else{
+    h+=`<div class="res"><div>Puntos acumulados hasta ahora</div><div class="big">${f1(known)}</div>`;
+    if(s1!==null&&s2!==null&&lab!==null&&s3===null){
+      const n5=(5-known)/.21,n4=(4-known)/.21;
+      h+=`<p>Para <b>aprobar sin examen</b> necesitas ${n5>7?'más de 7,0 en S3 (no alcanzable)':'al menos <b>'+f1(Math.max(1,n5))+'</b> en la prueba teórica S3'}${red?', pero ya tienes una solemne bajo 4,0, así que irías a examen':''}.</p>${n4<=1?'<p>Con lo que llevas ya superas 4,0 de presentación aunque saques 1,0 en S3.</p>':'<p>Con '+f1(Math.min(7,n4))+' en S3 la presentación llega a 4,0.</p>'}`;
+    }else h+=`<p style="color:var(--mu)">Completa S1, S2, los tres laboratorios y S3 para ver el resultado. Con solo S1, S2 y laboratorios te digo qué necesitas en S3.</p>`;
+    h+='</div>';
+  }
+  h+=`<p class="sub" style="margin:4px 0">Regla según tu programa: apruebas sin examen si ninguna solemne es roja (&lt; 4,0) y la presentación es ≥ 5,0. Considero S1, S2 y S3 como solemnes; confirma con tu docente.</p>`;
+  $('#calr').innerHTML=h;
+  const p=v('pct');$('#pctr').textContent=p===null?'':'Nota '+f1(p>=60?4+3*(p-60)/40:1+3*p/60);
+}
+cal.addEventListener('input',calc);calc();
+
+drawChips();drawTools();drawList();applyVis();bodyVis();resize();
+$('#vlab').textContent='Cuerpo · toca un hueso, músculo u órgano';
+
+/* ---------- Unión con la app ---------- */
+const APP=(()=>{try{return parent!==window&&parent.__app||null}catch(e){return null}})();
+if(!APP)location.replace('./#/mapas/'+MAPA);
+const textoDe=(el,corto)=>{const t=el.querySelector('h2'),p=[];el.querySelectorAll('.blk,.ul li').forEach(b=>{if(!b.closest('details:not([open])'))p.push(b.textContent)});return [t?t.textContent.replace(/^\d+/,''):'',...(corto?p.slice(0,2):p)].map(x=>x.replace(/[*_]/g,'').replace(/\s+/g,' ').trim()).filter(Boolean).map(x=>/[.:;!?]$/.test(x)?x:x+'.').join(' ')};
+let ultLeida='';
+function voz(el,abierta){const h=el.querySelector('h2');if(!h||!abierta()||!APP)return;
+  if(!el.querySelector('.oir')){const b=document.createElement('button');b.className='chip oir';b.textContent='🔊 Escuchar';b.onclick=()=>APP.decir(textoDe(el));(el.querySelector('.nav,.grp')||h).after(b)}
+  const k=h.textContent;if(k!==ultLeida){ultLeida=k;if(APP.auto()&&navigator.userActivation?.hasBeenActive)APP.decir(textoDe(el,true))}}
+[['#card',e=>!e.hidden],['#sheet',e=>e.classList.contains('on')]].forEach(([s,f])=>{const e=$(s),ob=()=>{if(f(e))voz(e,()=>true);else if(ultLeida&&e.querySelector('h2')?.textContent===ultLeida)ultLeida=''};new MutationObserver(ob).observe(e,{childList:true,attributes:true,attributeFilter:['class','hidden']})});
+addEventListener('pagehide',()=>APP&&APP.callar());
+function irA(){const q=new URLSearchParams(location.hash.slice(1)),t=q.get('t'),c=q.get('c');if(t&&document.querySelector('#tabs [data-t="'+t+'"]'))goTab(t);if(c!==null&&C[+c])openConcept(+c,false)}
+addEventListener('hashchange',irA);irA();
+setStage(cur);
+window.__bq={setLens,toggleLayer,selAxId,selMeshAx,bmeshes,setMode,selOrgan,selFlow,setTissue,TI,FL,goTab,selPath,selNode,selEdge,openConcept,setStage,tourStep,C,ED,NI,curPath:()=>curPath};
+</script>
+</body>
+</html>
